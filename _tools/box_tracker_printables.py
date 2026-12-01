@@ -200,9 +200,9 @@ def label_sheet(path, sheet, title, cut_lines):
 
 
 
-def page_header(c, page_size, margin, title, subtitle, fields):
+def page_header(c, page_size, margin, title, subtitle, fields, top=None):
     page_w, page_h = page_size
-    top = page_h - margin
+    top = page_h - margin if top is None else top
     c.setFillColor(INK)
     c.setFont("Helvetica-Bold", 22)
     c.drawString(margin, top - 20, title)
@@ -329,7 +329,7 @@ MOVING_CHECKLIST = (
     )),
     ("4 weeks before", (
         "File a change of address with the post office",
-        "Schedule utilities to stop at the old place and start at the new one",
+        "Tell your HOA or landlord your move-out date, and ask about deposits",
         "Update your address with your bank, employer, insurance, and subscriptions",
         "Refill prescriptions and arrange pet or childcare for moving day",
         "Reserve elevators or parking at both homes if the building needs it",
@@ -340,11 +340,24 @@ MOVING_CHECKLIST = (
         "Eat down the freezer and pantry, and return anything you've borrowed",
         "Take apart furniture and bag and label the screws and hardware",
     )),
+    ("Utilities and services", (
+        "Set up electricity, gas, water, and trash at the new home 2 to 3 weeks out",
+        "Book internet installation early; the first open date can be weeks away",
+        "Stop service at the old home the day after you move out, not before",
+        "Transfer or cancel lawn care, pest control, pool, alarm, and deliveries",
+        "Start homeowners or renters insurance on the day you get the keys",
+    )),
     ("Moving week", (
         "Pack an Open First box: sheets, towels, toilet paper, tools, chargers, snacks",
         "Pack a suitcase with clothes and toiletries for the first few days",
         "Defrost and clean the fridge and freezer a day before",
-        "Set aside documents, valuables, and medicine to carry with you",
+        "Set aside valuables and medicine to carry with you",
+    )),
+    ("Documents to carry, not pack", (
+        "Closing or lease papers, and the keys, garage remotes, and alarm codes",
+        "IDs, passports, birth certificates, and Social Security cards",
+        "Insurance policies, vehicle titles, and school and medical records",
+        "The mover's contract, estimate, and your box inventory",
     )),
     ("Moving day", (
         "Walk the movers through and point out anything fragile",
@@ -361,12 +374,53 @@ MOVING_CHECKLIST = (
 )
 
 
-def checklist_doc(path, page_size, title, subtitle, sections, campaign, promo):
+def brand_band(c, page_size, margin, brand):
+    """A dark agent band across the top of page 1. Dark because brokerage logos are often
+    supplied white-on-transparent for web headers, and recoloring someone's logo isn't ours to do."""
+    page_w, page_h = page_size
+    h = 70
+    y = page_h - margin - h
+    c.setFillColor(HexColor(brand.get("band_color", "#1f2328")))
+    c.roundRect(margin, y, page_w - 2 * margin, h, 8, stroke=0, fill=1)
+    x = margin + 12
+    if brand.get("headshot"):
+        photo = Image.open(brand["headshot"]).convert("RGB")
+        photo.thumbnail((200, 300))
+        ph = h - 16
+        pw = ph * photo.width / photo.height
+        c.saveState()
+        clip = c.beginPath()
+        clip.roundRect(x, y + 8, pw, ph, 5)
+        c.clipPath(clip, stroke=0, fill=0)
+        c.drawImage(ImageReader(photo), x, y + 8, pw, ph)
+        c.restoreState()
+        x += pw + 12
+    small_caps(c, "Compliments of", x, y + h - 18, size=6.5, color=HexColor("#b9bcc2"))
+    c.setFillColor(white)
+    c.setFont("Helvetica-Bold", 14)
+    name = brand["name"] + (f", {brand['title']}" if brand.get("title") else "")
+    c.drawString(x, y + h - 35, name)
+    c.setFont("Helvetica", 9)
+    c.setFillColor(HexColor("#dfe1e5"))
+    c.drawString(x, y + h - 50, brand.get("line2", ""))
+    if brand.get("line3"):
+        c.drawString(x, y + h - 62, brand["line3"])
+    if brand.get("logo"):
+        logo = Image.open(brand["logo"])
+        lh = 34
+        lw = lh * logo.width / logo.height
+        c.drawImage(ImageReader(logo), page_w - margin - 14 - lw, y + (h - lh) / 2, lw, lh, mask="auto")
+    if brand.get("url"):
+        link_area(c, brand["url"], margin, y, page_w - 2 * margin, h)
+    return y - 14
+
+
+def checklist_doc(path, page_size, title, subtitle, sections, campaign, promo, brand=None):
     page_w, page_h = page_size
     margin = 0.6 * INCH
     c = canvas.Canvas(str(path), pagesize=page_size)
     c.setTitle(title)
-    c.setAuthor("Moving Box Tracker")
+    c.setAuthor(brand["name"] if brand else "Moving Box Tracker")
     col_gap = 22
     col_w = (page_w - 2 * margin - col_gap) / 2
     text_w = col_w - 18
@@ -376,8 +430,15 @@ def checklist_doc(path, page_size, title, subtitle, sections, campaign, promo):
     def new_page(first):
         if not first:
             c.showPage()
-        page_header(c, page_size, margin, title, subtitle, (("Moving day", 1), ("New address", 2)))
-        return page_h - margin - 110
+        header_top = page_h - margin
+        if brand and first:
+            header_top = brand_band(c, page_size, margin, brand)
+        elif brand:
+            c.setFont("Helvetica", 8)
+            c.setFillColor(MUTED)
+            c.drawRightString(page_w - margin, page_h - margin + 14, brand.get("footer", brand["name"]))
+        page_header(c, page_size, margin, title, subtitle, (("Moving day", 1), ("New address", 2)), top=header_top)
+        return header_top - 110
 
     # Lay sections into two columns, top to bottom, left then right. Only the last page
     # reserves room for the promo, so the first page fills to the margin.
@@ -781,7 +842,35 @@ def write_previews(paths):
         image.save(PREVIEWS / (path.stem + ".jpg"), quality=82, optimize=True)
 
 
+def cobrand_main(config_path):
+    """Build a co-branded moving checklist from a JSON config kept outside the public site:
+    {"name", "title", "line2", "line3", "footer", "url", "headshot", "logo", "campaign", "out_dir"}.
+    Image paths are relative to the config file."""
+    import json
+
+    config_path = Path(config_path).resolve()
+    brand = json.loads(config_path.read_text())
+    for key in ("headshot", "logo"):
+        if brand.get(key):
+            brand[key] = str(config_path.parent / brand[key])
+    out_dir = config_path.parent / brand.get("out_dir", ".")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    slug = brand.get("slug", "cobranded")
+    subtitle = "A week-by-week plan from eight weeks out to the first week in your new home."
+    paths = []
+    for name, size in (("letter", letter),):
+        path = out_dir / f"moving-checklist-{slug}-{name}.pdf"
+        checklist_doc(path, size, "Moving Checklist", subtitle, MOVING_CHECKLIST,
+                      brand.get("campaign", "pdf-cobrand"), CHECKLIST_PROMO, brand=brand)
+        paths.append(path)
+    print("Wrote", *paths, sep="\n  ")
+    return paths
+
+
 def main():
+    if "--cobrand" in sys.argv:
+        cobrand_main(sys.argv[sys.argv.index("--cobrand") + 1])
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     written = []
 
