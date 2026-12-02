@@ -116,7 +116,7 @@ def checkbox(c, name, label, x, y, size=9):
     return x + size + 3.5 + c.stringWidth(label.upper(), "Helvetica-Bold", 6.8) + 11
 
 
-def draw_label(c, index, x, y, w, h, radius, cut_lines):
+def draw_label(c, index, x, y, w, h, radius, cut_lines, brand=None):
     # Outline: a cut guide on plain paper; a faint die-cut match on sticker sheets.
     c.saveState()
     if cut_lines:
@@ -164,8 +164,11 @@ def draw_label(c, index, x, y, w, h, radius, cut_lines):
     c.setFillColor(MUTED)
     c.setFont("Helvetica", 5.6)
     credit = f"Want scannable QR labels? Moving Box Tracker for iPhone · {SITE_URL}"
+    credit_url = f"https://{SITE_URL}/"
+    if brand:
+        credit, credit_url = brand["label_credit"], brand.get("url", credit_url)
     c.drawString(left, footer_y, credit)
-    link_area(c, f"https://{SITE_URL}/", left, footer_y - 2, c.stringWidth(credit, "Helvetica", 5.6), 8)
+    link_area(c, credit_url, left, footer_y - 2, c.stringWidth(credit, "Helvetica", 5.6), 8)
 
     checks_y = footer_y + 13
     cx = left
@@ -187,13 +190,13 @@ def draw_label(c, index, x, y, w, h, radius, cut_lines):
         line += 1
 
 
-def label_sheet(path, sheet, title, cut_lines):
+def label_sheet(path, sheet, title, cut_lines, brand=None):
     c = canvas.Canvas(str(path), pagesize=sheet.page_size)
     c.setTitle(title)
-    c.setAuthor("Moving Box Tracker")
+    c.setAuthor(brand["name"] if brand else "Moving Box Tracker")
     c.setSubject("Free printable moving box labels")
     for index, (x, y) in enumerate(sheet.frames()):
-        draw_label(c, index, x, y, sheet.label_w, sheet.label_h, sheet.radius, cut_lines)
+        draw_label(c, index, x, y, sheet.label_w, sheet.label_h, sheet.radius, cut_lines, brand)
     c.showPage()
     c.save()
 
@@ -255,14 +258,14 @@ def promo_panel(c, x, y, w, h, campaign, headline, lines):
         c.drawString(tx, y + h - 45 - i * 13, line)
 
 
-def table_sheet(path, page_size, title, subtitle, fields, columns, campaign, promo, pages=1):
+def table_sheet(path, page_size, title, subtitle, fields, columns, campaign, promo, pages=1, brand=None):
     """A fillable table. `columns` is (name, width or None, is_checkbox); one None column
     takes the leftover width."""
     page_w, page_h = page_size
     margin = 0.55 * INCH
     c = canvas.Canvas(str(path), pagesize=page_size)
     c.setTitle(title)
-    c.setAuthor("Moving Box Tracker")
+    c.setAuthor(brand["name"] if brand else "Moving Box Tracker")
 
     table_left, table_right = margin, page_w - margin
     fixed = sum(w for _, w, _ in columns if w)
@@ -271,7 +274,8 @@ def table_sheet(path, page_size, title, subtitle, fields, columns, campaign, pro
     row_h = 21
 
     for page in range(pages):
-        fields_y = page_header(c, page_size, margin, title, subtitle, fields)
+        header_top = brand_header(c, page_size, margin, brand, first=page == 0)
+        fields_y = page_header(c, page_size, margin, title, subtitle, fields, top=header_top)
         header_y = fields_y - 34
         # Only the last page carries the promo; earlier pages use the space for rows.
         floor = margin + (promo_h + 14 if page == pages - 1 else 0)
@@ -415,6 +419,19 @@ def brand_band(c, page_size, margin, brand):
     return y - 14
 
 
+def brand_header(c, page_size, margin, brand, first):
+    """Where the page title starts: below the agent band on page 1, at the margin otherwise."""
+    page_w, page_h = page_size
+    if not brand:
+        return page_h - margin
+    if first:
+        return brand_band(c, page_size, margin, brand)
+    c.setFont("Helvetica", 8)
+    c.setFillColor(MUTED)
+    c.drawRightString(page_w - margin, page_h - margin + 14, brand.get("footer", brand["name"]))
+    return page_h - margin
+
+
 def checklist_doc(path, page_size, title, subtitle, sections, campaign, promo, brand=None):
     page_w, page_h = page_size
     margin = 0.6 * INCH
@@ -430,13 +447,7 @@ def checklist_doc(path, page_size, title, subtitle, sections, campaign, promo, b
     def new_page(first):
         if not first:
             c.showPage()
-        header_top = page_h - margin
-        if brand and first:
-            header_top = brand_band(c, page_size, margin, brand)
-        elif brand:
-            c.setFont("Helvetica", 8)
-            c.setFillColor(MUTED)
-            c.drawRightString(page_w - margin, page_h - margin + 14, brand.get("footer", brand["name"]))
+        header_top = brand_header(c, page_size, margin, brand, first)
         page_header(c, page_size, margin, title, subtitle, (("Moving day", 1), ("New address", 2)), top=header_top)
         return header_top - 110
 
@@ -562,13 +573,41 @@ def guide_bullet(c, number, title, body, x, y, width):
     return wrapped_text(c, body, x + 34, y - 14, width - 34, size=8.8, leading=10.5, color=MUTED) - 9
 
 
-def organization_guide(path):
+def brand_badge(c, x, y, w, h, brand):
+    c.setFillColor(HexColor(brand.get("band_color", "#1f2328")))
+    c.roundRect(x, y, w, h, 8, stroke=0, fill=1)
+    tx = x + 10
+    if brand.get("headshot"):
+        photo = Image.open(brand["headshot"]).convert("RGB")
+        photo.thumbnail((160, 240))
+        ph = h - 12
+        pw = ph * photo.width / photo.height
+        c.saveState()
+        clip = c.beginPath()
+        clip.roundRect(x + 6, y + 6, pw, ph, 4)
+        c.clipPath(clip, stroke=0, fill=0)
+        c.drawImage(ImageReader(photo), x + 6, y + 6, pw, ph)
+        c.restoreState()
+        tx = x + 6 + pw + 9
+    small_caps(c, "Shared by", tx, y + h - 15, size=5.6, color=HexColor("#b9bcc2"))
+    c.setFillColor(white)
+    c.setFont("Helvetica-Bold", 10)
+    c.drawString(tx, y + h - 28, brand["name"])
+    c.setFont("Helvetica", 7.4)
+    c.setFillColor(HexColor("#dfe1e5"))
+    for i, line in enumerate(brand.get("badge_lines", ())):
+        c.drawString(tx, y + h - 40 - i * 10, line)
+    if brand.get("url"):
+        link_area(c, brand["url"], x, y, w, h)
+
+
+def organization_guide(path, brand=None, campaign="pdf-organizing-guide"):
     """Two-page partner handout: useful by itself, with a restrained app CTA."""
     page_w, page_h = letter
     margin = 40
     c = canvas.Canvas(str(path), pagesize=letter)
     c.setTitle("The Calm Moving Box System")
-    c.setAuthor("Moving Box Tracker")
+    c.setAuthor(brand["name"] if brand else "Moving Box Tracker")
     c.setSubject("A free guide to labeling, inventorying, moving, and unpacking boxes")
 
     def footer(page):
@@ -576,20 +615,26 @@ def organization_guide(path):
         c.line(margin, 28, page_w - margin, 28)
         c.setFillColor(MUTED)
         c.setFont("Helvetica", 6.5)
-        c.drawString(margin, 17, "Free guide from Moving Box Tracker - movingboxtracker.com")
+        credit = "Free guide from Moving Box Tracker - movingboxtracker.com"
+        if brand:
+            credit = brand.get("footer", brand["name"]) + "  ·  Guide by Moving Box Tracker"
+        c.drawString(margin, 17, credit)
         c.drawRightString(page_w - margin, 17, f"{page} / 2")
 
     # Page 1: the repeatable packing and labeling system.
     small_caps(c, "Free moving guide", margin, page_h - 46, size=7.2, color=WARM_DEEP)
     c.setFillColor(INK)
-    c.setFont("Helvetica-Bold", 25)
+    c.setFont("Helvetica-Bold", 22 if brand else 25)  # leave room for the agent badge
     c.drawString(margin, page_h - 75, "The Calm Moving Box System")
     c.setFillColor(MUTED)
     c.setFont("Helvetica", 10.5)
     c.drawString(margin, page_h - 94, "Label, track, and unpack without opening every box.")
-    c.setStrokeColor(RULE)
-    c.line(page_w - 175, page_h - 88, page_w - margin, page_h - 88)
-    small_caps(c, "Shared by", page_w - 175, page_h - 73, size=6.2)
+    if brand:
+        brand_badge(c, page_w - margin - 170, page_h - 100, 170, 66, brand)
+    else:
+        c.setStrokeColor(RULE)
+        c.line(page_w - 175, page_h - 88, page_w - margin, page_h - 88)
+        small_caps(c, "Shared by", page_w - 175, page_h - 73, size=6.2)
 
     # Four rules summary.
     box_y, box_h = page_h - 210, 86
@@ -798,7 +843,7 @@ def organization_guide(path):
     c.setFillColor(HexColor("#17191c"))
     c.roundRect(margin, promo_y, page_w - 2 * margin, promo_h, 15, stroke=0, fill=1)
     qr_size = 86
-    guide_link = app_store_link("pdf-organizing-guide")
+    guide_link = app_store_link(campaign)
     c.drawImage(qr_image(guide_link), page_w - margin - qr_size - 13, promo_y + 13, qr_size, qr_size)
     link_area(c, guide_link, margin, promo_y, page_w - 2 * margin, promo_h)
     if ICON.exists():
@@ -830,41 +875,58 @@ PCS_COLUMNS = (
 )
 
 
-def write_previews(paths):
+def write_previews(paths, dest=PREVIEWS):
     import pypdfium2 as pdfium
 
-    PREVIEWS.mkdir(parents=True, exist_ok=True)
+    dest.mkdir(parents=True, exist_ok=True)
     for path in paths:
         pdf = pdfium.PdfDocument(str(path))
         pdf.init_forms()  # so checkbox outlines render
         page = pdf[0]
         image = page.render(scale=900 / page.get_height()).to_pil().convert("RGB")
-        image.save(PREVIEWS / (path.stem + ".jpg"), quality=82, optimize=True)
+        image.save(dest / (path.stem + ".jpg"), quality=82, optimize=True)
 
 
 def cobrand_main(config_path):
-    """Build a co-branded moving checklist from a JSON config kept outside the public site:
-    {"name", "title", "line2", "line3", "footer", "url", "headshot", "logo", "campaign", "out_dir"}.
-    Image paths are relative to the config file."""
+    """Build an agent-branded set of the US Letter printables from a JSON config. Keep agent
+    configs and assets out of this public repo until the agent has approved them; absolute
+    paths work, and relative paths resolve from the repo root. Keys: slug, name, title,
+    line2, line3, footer, badge_lines, label_credit, url, headshot, logo, campaign, out_dir."""
     import json
 
-    config_path = Path(config_path).resolve()
-    brand = json.loads(config_path.read_text())
+    brand = json.loads(Path(config_path).read_text())
     for key in ("headshot", "logo"):
         if brand.get(key):
-            brand[key] = str(config_path.parent / brand[key])
-    out_dir = config_path.parent / brand.get("out_dir", ".")
+            brand[key] = str(ROOT / brand[key])
+    out_dir = ROOT / brand["out_dir"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    slug = brand.get("slug", "cobranded")
-    subtitle = "A week-by-week plan from eight weeks out to the first week in your new home."
-    paths = []
-    for name, size in (("letter", letter),):
-        path = out_dir / f"moving-checklist-{slug}-{name}.pdf"
-        checklist_doc(path, size, "Moving Checklist", subtitle, MOVING_CHECKLIST,
-                      brand.get("campaign", "pdf-cobrand"), CHECKLIST_PROMO, brand=brand)
-        paths.append(path)
-    print("Wrote", *paths, sep="\n  ")
-    return paths
+    campaign = brand["campaign"]
+    written = []
+
+    def out(name):
+        written.append(out_dir / name)
+        return out_dir / name
+
+    checklist_doc(out("moving-checklist.pdf"), letter, "Moving Checklist",
+                  "A week-by-week plan from eight weeks out to the first week in your new home.",
+                  MOVING_CHECKLIST, campaign, CHECKLIST_PROMO, brand=brand)
+    organization_guide(out("moving-box-organization-guide.pdf"), brand=brand, campaign=campaign)
+    table_sheet(out("moving-inventory-list.pdf"), letter, "Moving Inventory List",
+                "List what you own room by room: what it is, how many, which box it's in, its condition, and a rough value.",
+                (("Name", 3), ("Moving day", 2), ("Page", 1)), ITEM_COLUMNS, campaign, ITEM_PROMO, pages=2, brand=brand)
+    table_sheet(out("moving-box-inventory-checklist.pdf"), letter, "Moving Box Inventory",
+                "Number every box, note its room and contents, and tick it off as it's packed and as it arrives.",
+                (("Move", 260), ("Moving day", 150), ("Page", 40)), BOX_COLUMNS, campaign, BOX_PROMO, brand=brand)
+    label_sheet(out("moving-box-labels-letter.pdf"), PLAIN_LETTER, "Moving Box Labels – Letter paper", cut_lines=True, brand=brand)
+    label_sheet(out("moving-box-labels-avery-5164.pdf"), AVERY_5164, "Moving Box Labels – Avery 5164 / 8164", cut_lines=False, brand=brand)
+    label_sheet(out("moving-box-labels-avery-5168.pdf"), AVERY_5168, "Moving Box Labels – Avery 5168 / 8168", cut_lines=False, brand=brand)
+    table_sheet(out("pcs-move-inventory.pdf"), letter, "PCS Move Inventory",
+                "Your own record of what you own, matched to the movers' tag numbers. Keep it with your orders.",
+                (("Name", 3), ("Pickup date", 2), ("Shipment", 2), ("Page", 1)), PCS_COLUMNS, campaign, ITEM_PROMO, pages=2, brand=brand)
+    print(f"Wrote {len(written)} branded printables to {out_dir}")
+    if "--previews" in sys.argv:
+        write_previews(written, out_dir)
+    return written
 
 
 def main():
