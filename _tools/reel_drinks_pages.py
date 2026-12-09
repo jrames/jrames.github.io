@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the Reel Drinks pairing pages under reel-drinks/ from stored film answers.
+"""Builds the Reel Drinks site under reel-drinks/: the launch home page, support, press kit and the pairing pages.
 
     python3 _tools/reel_drinks_pages.py            # build from cached answers, fetching any missing
     python3 _tools/reel_drinks_pages.py --refresh  # re-fetch every answer first
 
-Films, lists and the beta link live in _tools/reel-drinks/films.json. Answers come from the drinks
+Films, lists, the beta and App Store links, the price and the screenshots live in _tools/reel-drinks/films.json;
+the home, support and press-kit content is in reel_drinks_marketing.py. Answers come from the drinks
 Worker's free `GET /v1/films/{id}/answer` and are cached in _tools/reel-drinks/answers/ so builds are
 repeatable. The script never generates an answer (that's a paid model call): pair a new film in the
 app first. Recipes come from the app's bundled catalog (../ReelDrinks/ReelDrinks/Resources/catalog.json).
@@ -19,13 +20,14 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import reel_drinks_marketing as marketing
+from reel_drinks_marketing import BASE, absolute, store_buttons
+
 SITE = Path(__file__).resolve().parent.parent
 DATA = SITE / "_tools" / "reel-drinks"
 OUT = SITE / "reel-drinks"
 DEFAULT_CATALOG = SITE.parent / "ReelDrinks" / "ReelDrinks" / "Resources" / "catalog.json"
 DRINKS_URL = "https://reeldrinks-drinks.jrames.workers.dev"
-SITE_URL = "https://www.jefframes.com"
-BASE = "/reel-drinks"
 LINEUP_SIZE = 5
 FRACTIONS = [(0, ""), (0.25, "¼"), (1 / 3, "⅓"), (0.5, "½"), (2 / 3, "⅔"), (0.75, "¾"), (1, "")]
 CITRUS = {"lime", "lemon", "orange", "grapefruit"}
@@ -153,14 +155,8 @@ def glass_label(glass):
 
 # Pages
 
-def beta_button(beta_url, extra_class=""):
-    if beta_url:
-        return f'<a class="button {extra_class}" href="{e(beta_url)}">Join the iPhone beta</a>'
-    return f'<span class="button soon {extra_class}">iPhone beta opening soon</span>'
-
-
-def page(title, description, path, body, json_ld=None):
-    canonical = f"{SITE_URL}{path}"
+def page(title, description, path, body, json_ld=None, image="assets/app-icon.png"):
+    canonical = absolute(path)
     ld = f'\n  <script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False)}</script>' if json_ld else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -177,32 +173,38 @@ def page(title, description, path, body, json_ld=None):
   <meta property="og:title" content="{e(title)}" />
   <meta property="og:description" content="{e(description)}" />
   <meta property="og:url" content="{canonical}" />
-  <meta property="og:image" content="{SITE_URL}{BASE}/assets/app-icon.png" />
+  <meta property="og:image" content="{absolute(f'{BASE}/{image}')}" />
   <meta name="twitter:card" content="summary" />
+  <script>window.goatcounter = {{ path: function (p) {{ return location.host + p }} }}</script>
   <script data-goatcounter="https://jefframes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>{ld}
 </head>
 <body>
   <nav class="nav">
     <div class="wrap nav-inner">
       <a class="brand" href="{BASE}/"><img src="{BASE}/assets/app-icon.png" alt="" />Reel Drinks</a>
-      <a class="nav-link" href="{BASE}/christmas-movie-cocktails/">Christmas movies</a>
+      <div class="nav-links">
+        <a class="nav-link wide-only" href="{BASE}/#features">Features</a>
+        <a class="nav-link" href="{BASE}/#pricing">Pricing</a>
+        <a class="nav-link wide-only" href="{BASE}/christmas-movie-cocktails/">Christmas movies</a>
+        <a class="nav-link" href="{BASE}/support/">Support</a>
+      </div>
     </div>
   </nav>
 {body}
   <footer class="wrap">
-    <span>© 2026 Reel Drinks · Made by <a href="/">Jeff Rames</a> · For adults of legal drinking age. Please drink responsibly.</span>
-    <a href="{BASE}/privacy/">Privacy</a>
+    <span>© 2026 Reel Drinks · Made by <a href="https://www.jefframes.com/">Jeff Rames</a> · For adults of legal drinking age. Please drink responsibly.</span>
+    <span class="footer-links"><a href="{BASE}/support/">Support</a> · <a href="{BASE}/press-kit/">Press kit</a> · <a href="{BASE}/privacy/">Privacy</a></span>
   </footer>
 </body>
 </html>
 """
 
 
-def cta(beta_url, heading="What can you make tonight?"):
+def cta(site, page_name, heading="What can you make tonight?"):
     return f"""    <section class="cta">
       <h2>{e(heading)}</h2>
       <p>Reel Drinks pairs any movie with real cocktails, then checks your own bottles: what you can make tonight, what's one bottle away, and the bottle that would unlock the most drinks.</p>
-      {beta_button(beta_url)}
+      <div class="actions">{store_buttons(site, page_name, "cta")}</div>
     </section>"""
 
 
@@ -230,7 +232,7 @@ def recipe_ld(drink, film, categories):
     }
 
 
-def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categories, beta_url):
+def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categories, site):
     cards = []
     for index, drink in enumerate(drinks):
         recipe = drink["recipe"]
@@ -283,7 +285,7 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
     <section class="lineup">
 {chr(10).join(cards)}
     </section>
-{cta(beta_url)}
+{cta(site, "film")}
 {chr(10).join(more)}
   </main>"""
     json_ld = {"@context": "https://schema.org", "@graph": [recipe_ld(d, film, categories) for d in drinks]}
@@ -312,7 +314,7 @@ def varied(films, picks_by_film):
     return chosen
 
 
-def list_page(film_list, films_by_id, picks_by_film, beta_url):
+def list_page(film_list, films_by_id, picks_by_film, site):
     films = [films_by_id[i] for i in film_list["films"] if i in picks_by_film]
     cards = "\n".join(film_card(f, d, show_blurb=True) for f, d in varied(films, picks_by_film))
     body = f"""  <main class="shell">
@@ -324,50 +326,51 @@ def list_page(film_list, films_by_id, picks_by_film, beta_url):
     <section class="grid">
 {cards}
     </section>
-{cta(beta_url, "Pair any movie with what's on your shelf")}
+{cta(site, "list", "Pair any movie with what's on your shelf")}
   </main>"""
     json_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": film_list["title"],
-               "itemListElement": [{"@type": "ListItem", "position": n + 1, "url": f"{SITE_URL}{BASE}/pairings/{f['slug']}/"}
+               "itemListElement": [{"@type": "ListItem", "position": n + 1, "url": absolute(f"{BASE}/pairings/{f['slug']}/")}
                                    for n, f in enumerate(films)]}
     return page(f"{film_list['title']}: A Drink for Every Film | Reel Drinks",
                 film_list["description"], f"{BASE}/{film_list['slug']}/", body, json_ld)
 
 
-def landing_page(films, lists, picks_by_film, beta_url):
-    featured = [f for f in films if f["id"] in picks_by_film][:9]
-    cards = "\n".join(film_card(f, d) for f, d in varied(featured, picks_by_film))
+def landing_page(films, lists, picks_by_film, site):
+    featured = [f for f in films if f["id"] in picks_by_film][:6]
+    cards = "\n".join(film_card(f, d, show_blurb=True) for f, d in varied(featured, picks_by_film))
     list_links = "".join(f'<a class="button ghost" href="{BASE}/{l["slug"]}/">{e(l["title"])} →</a>' for l in lists)
-    body = f"""  <main class="shell">
-    <header class="hero landing">
-      <img class="hero-icon" src="{BASE}/assets/app-icon.png" alt="Reel Drinks app icon" />
-      <p class="eyebrow">Now showing on iPhone</p>
-      <h1>Real cocktails for the movie you're watching tonight.</h1>
-      <p class="lede">Pick a film and Reel Drinks pours a lineup of drinks that suit its mood, era, setting and colors. Every one is a tested recipe, never an invented one.</p>
-      <div class="actions">{beta_button(beta_url)}{list_links}</div>
-    </header>
-    <section class="how">
-      <div><span class="num">01</span><h3>Pick a film</h3><p>Search any movie or browse new releases.</p></div>
-      <div><span class="num">02</span><h3>Get the lineup</h3><p>Drinks matched to the film, each with a name and a note on why it fits.</p></div>
-      <div><span class="num">03</span><h3>Check your bar</h3><p>See what you can make tonight and the one bottle that unlocks the most.</p></div>
-    </section>
-    <h2 class="section-title">Tonight's pairings</h2>
-    <section class="grid">
-{cards}
-    </section>
-  </main>"""
-    return page("Reel Drinks: Cocktail Pairings for Any Movie",
-                "Reel Drinks pairs movies with real, tested cocktail recipes, then shows what you can make with the bottles you have.",
-                f"{BASE}/", body)
+    return page(f"{marketing.APP_STORE_TITLE} | Cocktail Pairings for Any Film",
+                "Reel Drinks pairs movies with real, established cocktail recipes, then shows what you can make with the bottles you have. Free on iPhone.",
+                f"{BASE}/", marketing.home_body(site, cards, list_links), marketing.home_ld(site))
+
+
+def support_page(site):
+    return page("Reel Drinks Support: Help and FAQ",
+                "Help with Reel Drinks: pairings, in-stock films and special orders, Lifetime Membership, the Back Bar, iCloud sync and contacting support.",
+                f"{BASE}/support/", marketing.support_body(site), marketing.support_ld())
+
+
+def press_page(site):
+    return page("Reel Drinks Press Kit",
+                "Press kit for Reel Drinks, the iPhone app that pairs movies with real cocktails: descriptions, screenshots, app icon and contact.",
+                f"{BASE}/press-kit/", marketing.press_body(site), image="assets/press/reel-drinks-icon-1024.png")
 
 
 def sitemap(paths):
-    urls = "".join(f"  <url><loc>{SITE_URL}{p}</loc></url>\n" for p in paths)
+    urls = "".join(f"  <url><loc>{absolute(p)}</loc></url>\n" for p in paths)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
+
+
+def relative_links(text, path):
+    """Pages are written with /reel-drinks/... links, made relative here so the same files work at
+    www.jefframes.com/reel-drinks/ and at reeldrinks.xyz (served through _workers/reeldrinks-site)."""
+    up = "../" * (len(path.relative_to(OUT).parts) - 1) or "./"
+    return re.sub(r'(href|src)="/reel-drinks/', lambda match: f'{match.group(1)}="{up}', text)
 
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_text(relative_links(text, path) if path.suffix == ".html" else text)
 
 
 def main():
@@ -380,7 +383,9 @@ def main():
     catalog = json.loads(args.catalog.read_text())
     recipes = {r["id"]: r for r in catalog["recipes"]}
     categories = {c["id"]: c for c in catalog["categories"]}
-    films, lists, beta_url = config["films"], config.get("lists", []), config.get("betaURL", "")
+    films, lists = config["films"], config.get("lists", [])
+    marketing.CANONICAL_ROOT = config.get("canonicalURL") or marketing.CANONICAL_ROOT
+    site = {key: config.get(key) for key in ("betaURL", "appStoreURL", "price", "supportEmail", "screenshots")}
     for film in films:
         film.setdefault("slug", slugify(film["title"]))
     films_by_id = {f["id"]: f for f in films}
@@ -393,19 +398,22 @@ def main():
             if drinks:
                 picks_by_film[film["id"]] = drinks
 
-    paths = [f"{BASE}/"]
+    paths = [f"{BASE}/", f"{BASE}/support/", f"{BASE}/press-kit/"]
     for film in films:
         if film["id"] not in picks_by_film:
             continue
         write(OUT / "pairings" / film["slug"] / "index.html",
-              film_page(film, picks_by_film[film["id"]], answers[film["id"]], lists, films_by_id, picks_by_film, categories, beta_url))
+              film_page(film, picks_by_film[film["id"]], answers[film["id"]], lists, films_by_id, picks_by_film, categories, site))
         paths.append(f"{BASE}/pairings/{film['slug']}/")
     for film_list in lists:
-        write(OUT / film_list["slug"] / "index.html", list_page(film_list, films_by_id, picks_by_film, beta_url))
+        write(OUT / film_list["slug"] / "index.html", list_page(film_list, films_by_id, picks_by_film, site))
         paths.append(f"{BASE}/{film_list['slug']}/")
-    write(OUT / "index.html", landing_page(films, lists, picks_by_film, beta_url))
+    write(OUT / "index.html", landing_page(films, lists, picks_by_film, site))
+    write(OUT / "support" / "index.html", support_page(site))
+    write(OUT / "press-kit" / "index.html", press_page(site))
     write(OUT / "sitemap.xml", sitemap(paths))
-    print(f"Built {len(picks_by_film)} film pages, {len(lists)} lists, landing page and sitemap in {OUT}")
+    write(OUT / "robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {absolute(f'{BASE}/sitemap.xml')}\n")
+    print(f"Built {len(picks_by_film)} film pages, {len(lists)} lists, home, support, press kit and sitemap in {OUT}")
 
 
 if __name__ == "__main__":

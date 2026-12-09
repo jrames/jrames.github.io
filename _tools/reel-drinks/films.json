@@ -1,5 +1,16 @@
 {
   "betaURL": "https://testflight.apple.com/join/gYZTqhQf",
+  "canonicalURL": "https://reeldrinks.xyz",
+  "appStoreURL": "",
+  "price": "$4.99",
+  "supportEmail": "jrames@gmail.com",
+  "screenshots": [
+    { "file": "results-stocked.jpg", "caption": "A lineup for the film, sorted by what your bar can make", "alt": "Reel Drinks results screen for Blade Runner 2049, with a VHS case and a Director's Cut drink on your shelf" },
+    { "file": "detail-classic.jpg", "caption": "Every drink is a real recipe with a name made for the film", "alt": "Recipe screen for a Dry Martini named Quiet Deck Martini, with ingredients, steps and star ratings" },
+    { "file": "detail-cut.jpg", "caption": "Director's Cut: a variation made for this film", "alt": "Director's Cut of the Dry Martini made with blue gin, named Blue Hour at the Tower" },
+    { "placeholder": "Rent tab: search, Recently Rented and New Releases" },
+    { "placeholder": "Back Bar: your bottles, or Scan Your Bar" }
+  ],
   "films": [
     { "id": "Q736788", "title": "Planes, Trains and Automobiles", "year": 1987 },
     { "id": "Q105598", "title": "Die Hard", "year": 1988 },
