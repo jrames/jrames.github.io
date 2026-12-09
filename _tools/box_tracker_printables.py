@@ -107,13 +107,12 @@ def text_field(c, name, x, y, w, h, size=11, tooltip=""):
     )
 
 
-def checkbox(c, name, label, x, y, size=9):
-    c.acroForm.checkbox(
-        name=name, tooltip=label, x=x, y=y, size=size, buttonStyle="check",
-        borderWidth=0.75, borderColor=INK, fillColor=white, textColor=INK, forceBorder=True,
-    )
-    small_caps(c, label, x + size + 3.5, y + 1.6, size=6.8, color=INK)
-    return x + size + 3.5 + c.stringWidth(label.upper(), "Helvetica-Bold", 6.8) + 11
+FRAGILE_RED = HexColor("#b3261e")
+HANDLING_FLAGS = (
+    ("fragile", "Fragile", "Handle with care", FRAGILE_RED),
+    ("up", "This side up", "Keep upright", INK),
+    ("first", "Open first", "Unpack this box first", WARM_DEEP),
+)
 
 
 def draw_label(c, index, x, y, w, h, radius, cut_lines, brand=None):
@@ -170,10 +169,22 @@ def draw_label(c, index, x, y, w, h, radius, cut_lines, brand=None):
     c.drawString(left, footer_y, credit)
     link_area(c, credit_url, left, footer_y - 2, c.stringWidth(credit, "Helvetica", 5.6), 8)
 
-    checks_y = footer_y + 13
-    cx = left
-    for key, label in (("fragile", "Fragile"), ("up", "This side up"), ("first", "Open first")):
-        cx = checkbox(c, f"{key}_{index}", label, cx, checks_y)
+    # Handling flags get their own rows at a size movers can read; that costs about two
+    # contents lines, which matter less than a missed Fragile.
+    flag_gap = 17
+    for i, (key, label, hint, color) in enumerate(reversed(HANDLING_FLAGS)):
+        fy = footer_y + 13 + i * flag_gap
+        c.acroForm.checkbox(
+            name=f"{key}_{index}", tooltip=label, x=left, y=fy - 1, size=12, buttonStyle="check",
+            borderWidth=0.9, borderColor=color, fillColor=white, textColor=color, forceBorder=True,
+        )
+        c.setFillColor(color)
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(left + 18, fy + 1, label.upper())
+        c.setFillColor(MUTED)
+        c.setFont("Helvetica", 7)
+        c.drawString(left + 18 + c.stringWidth(label.upper(), "Helvetica-Bold", 11) + 7, fy + 1.5, hint)
+    checks_y = footer_y + 13 + (len(HANDLING_FLAGS) - 1) * flag_gap
 
     # Contents: ruled lines, each a single-line field so typed text sits on its rule.
     small_caps(c, "Contents", left, band_y - 14)
@@ -183,11 +194,80 @@ def draw_label(c, index, x, y, w, h, radius, cut_lines, brand=None):
     line = 0
     c.setStrokeColor(RULE)
     c.setLineWidth(0.6)
-    while rule_y > checks_y + 16:
+    while rule_y > checks_y + 20:
         c.line(left, rule_y, right, rule_y)
         text_field(c, f"contents_{index}_{line}", left, rule_y + 1, right - left, line_gap - 3, size=9.5, tooltip="Contents")
         rule_y -= line_gap
         line += 1
+
+
+def up_arrow(c, cx, base_y, size, color):
+    c.setFillColor(color)
+    shaft = size * 0.22
+    head_h = size * 0.45
+    path = c.beginPath()
+    path.moveTo(cx - shaft / 2, base_y)
+    path.lineTo(cx + shaft / 2, base_y)
+    path.lineTo(cx + shaft / 2, base_y + size - head_h)
+    path.lineTo(cx + size * 0.38, base_y + size - head_h)
+    path.lineTo(cx, base_y + size)
+    path.lineTo(cx - size * 0.38, base_y + size - head_h)
+    path.lineTo(cx - shaft / 2, base_y + size - head_h)
+    path.close()
+    c.drawPath(path, stroke=0, fill=1)
+
+
+def draw_handling_label(c, kind, x, y, w, h, radius, cut_lines, brand=None):
+    _, label, hint, color = next(f for f in HANDLING_FLAGS if f[0] == kind)
+    c.saveState()
+    if cut_lines:
+        c.setDash(4, 3)
+        c.setStrokeColor(MUTED)
+        c.setLineWidth(0.6)
+    else:
+        c.setStrokeColor(OUTLINE)
+        c.setLineWidth(0.5)
+    c.roundRect(x, y, w, h, radius)
+    c.restoreState()
+
+    inset = 14
+    c.setStrokeColor(color)
+    c.setLineWidth(3)
+    c.roundRect(x + inset, y + inset, w - 2 * inset, h - 2 * inset, 8, stroke=1, fill=0)
+    cx = x + w / 2
+    word = label.upper()
+    size = 40
+    while c.stringWidth(word, "Helvetica-Bold", size) > w - 2 * inset - 24:
+        size -= 1
+    mid = y + h / 2
+    if kind == "up":
+        arrow = 38
+        for dx in (-w * 0.18, w * 0.18):
+            up_arrow(c, cx + dx, mid + 8, arrow, color)
+        word_y = mid - 26
+    else:
+        word_y = mid - size * 0.2
+    c.setFillColor(color)
+    c.setFont("Helvetica-Bold", size)
+    c.drawCentredString(cx, word_y, word)
+    c.setFillColor(MUTED)
+    c.setFont("Helvetica", 10)
+    c.drawCentredString(cx, word_y - 18, hint)
+    if brand:
+        c.setFont("Helvetica", 5.6)
+        c.drawCentredString(cx, y + inset + 6, brand["label_credit"])
+
+
+def handling_sheet(path, sheet, title, cut_lines, brand=None):
+    c = canvas.Canvas(str(path), pagesize=sheet.page_size)
+    c.setTitle(title)
+    c.setAuthor(brand["name"] if brand else "Moving Box Tracker")
+    c.setSubject("Printable Fragile, This Side Up, and Open First moving labels")
+    kinds = [f[0] for f in HANDLING_FLAGS for _ in range(sheet.cols)]
+    for i, (x, y) in enumerate(sheet.frames()):
+        draw_handling_label(c, kinds[i % len(kinds)], x, y, sheet.label_w, sheet.label_h, sheet.radius, cut_lines, brand)
+    c.showPage()
+    c.save()
 
 
 def label_sheet(path, sheet, title, cut_lines, brand=None):
@@ -316,33 +396,28 @@ def table_sheet(path, page_size, title, subtitle, fields, columns, campaign, pro
     c.save()
 
 
+# Built around a typical home sale: about 4 to 5 weeks from contract to closing. Anything
+# that can happen before a contract goes first, so the contract-to-close weeks stay workable.
 MOVING_CHECKLIST = (
-    ("8 weeks before", (
-        "Decide on movers or a DIY truck, and get at least three written quotes",
-        "Start a moving folder for quotes, contracts, receipts, and the inventory",
+    ("Before you're under contract", (
         "Declutter room by room: sell, donate, or toss what you won't move",
-        "Measure big furniture and the doorways at the new place",
-        "Request school and medical records, and book time off for moving day",
-    )),
-    ("6 weeks before", (
-        "Book the movers or truck and confirm the date in writing",
-        "Order boxes, tape, markers, and labels (about 10 boxes per room is a start)",
+        "Start a moving folder for quotes, contracts, receipts, and the inventory",
+        "Ask friends for mover recommendations and get a feel for prices",
         "Pack the things you rarely use: seasonal items, books, guest-room decor",
+    )),
+    ("Right after contract (4 to 5 weeks)", (
+        "Ask your agent when keys will be exchanged before you pick a moving day",
+        "Get at least three written mover quotes and book one; busy-season dates fill fast",
+        "Book time off for moving day and arrange pet or childcare",
+        "Order boxes, tape, markers, and labels (about 10 boxes per room is a start)",
+        "Measure big furniture and the doorways at the new place",
+    )),
+    ("3 weeks before", (
         "Number every box as you pack it and add a line to your inventory",
         "Check what your mover's valuation coverage or your insurance pays for damage",
-    )),
-    ("4 weeks before", (
-        "File a change of address with the post office",
-        "Tell your HOA or landlord your move-out date, and ask about deposits",
-        "Update your address with your bank, employer, insurance, and subscriptions",
-        "Refill prescriptions and arrange pet or childcare for moving day",
+        "Request school and medical records",
         "Reserve elevators or parking at both homes if the building needs it",
-    )),
-    ("2 weeks before", (
-        "Pack room by room, labeling each box with its room at the new home",
-        "Reconfirm the movers' arrival time and the new address",
-        "Eat down the freezer and pantry, and return anything you've borrowed",
-        "Take apart furniture and bag and label the screws and hardware",
+        "Tell your HOA or landlord your move-out date, and ask about deposits",
     )),
     ("Utilities and services", (
         "Set up electricity, gas, water, and trash at the new home 2 to 3 weeks out",
@@ -351,17 +426,26 @@ MOVING_CHECKLIST = (
         "Transfer or cancel lawn care, pest control, pool, alarm, and deliveries",
         "Start homeowners or renters insurance on the day you get the keys",
     )),
+    ("2 weeks before", (
+        "File a change of address with the post office",
+        "Update your address with your bank, employer, insurance, and subscriptions",
+        "Pack room by room, labeling each box with its room at the new home",
+        "Refill prescriptions",
+        "Take apart furniture and bag and label the screws and hardware",
+    )),
     ("Moving week", (
+        "Reconfirm the movers' arrival time and the new address",
         "Pack an Open First box: sheets, towels, toilet paper, tools, chargers, snacks",
         "Pack a suitcase with clothes and toiletries for the first few days",
+        "Eat down the freezer and pantry, and return anything you've borrowed",
         "Defrost and clean the fridge and freezer a day before",
-        "Set aside valuables and medicine to carry with you",
     )),
     ("Documents to carry, not pack", (
         "Closing or lease papers, and the keys, garage remotes, and alarm codes",
         "IDs, passports, birth certificates, and Social Security cards",
         "Insurance policies, vehicle titles, and school and medical records",
         "The mover's contract, estimate, and your box inventory",
+        "Valuables and medicine",
     )),
     ("Moving day", (
         "Walk the movers through and point out anything fragile",
@@ -376,6 +460,7 @@ MOVING_CHECKLIST = (
         "Report any loss or damage to the mover quickly and keep the photos",
     )),
 )
+CHECKLIST_SUBTITLE = "A week-by-week plan from contract to your first week in the new home."
 
 
 def brand_band(c, page_size, margin, brand):
@@ -642,20 +727,17 @@ def organization_guide(path, brand=None, campaign="pdf-organizing-guide"):
     c.roundRect(margin, box_y, page_w - 2 * margin, box_h, 14, stroke=0, fill=1)
     small_caps(c, "The whole system", margin + 16, box_y + box_h - 18, size=6.8, color=WARM_DEEP)
     rules = (
-        ("1", "One number", "Number boxes in one sequence."),
-        ("2", "One destination", "Use the room in the new home."),
-        ("3", "Useful contents", "List what you may need to find."),
-        ("4", "Visible labels", "Mark the top and at least one side."),
+        ("One number", "Number boxes in one sequence."),
+        ("One destination", "Use the room in the new home."),
+        ("Useful contents", "List what you may need to find."),
+        ("Visible labels", "Mark the top and at least one side."),
     )
     rule_w = (page_w - 2 * margin - 32) / 4
-    for i, (num, title, body) in enumerate(rules):
+    for i, (title, body) in enumerate(rules):
         x = margin + 16 + i * rule_w
-        c.setFillColor(WARM_DEEP)
-        c.setFont("Helvetica-Bold", 14)
-        c.drawString(x, box_y + 42, num)
         c.setFillColor(INK)
-        c.setFont("Helvetica-Bold", 8.8)
-        c.drawString(x + 16, box_y + 43, title)
+        c.setFont("Helvetica-Bold", 10.5)
+        c.drawString(x, box_y + 43, title)
         wrapped_text(c, body, x, box_y + 26, rule_w - 8, size=7.6, leading=9, color=MUTED)
 
     # Preparation row.
@@ -891,7 +973,8 @@ def cobrand_main(config_path):
     """Build an agent-branded set of the US Letter printables from a JSON config. Keep agent
     configs and assets out of this public repo until the agent has approved them; absolute
     paths work, and relative paths resolve from the repo root. Keys: slug, name, title,
-    line2, line3, footer, badge_lines, label_credit, url, headshot, logo, campaign, out_dir."""
+    line2, line3, footer, badge_lines, label_credit, url, headshot, logo, campaign, out_dir,
+    and optional agent_ref (e.g. "Michael at (210) 422-5898")."""
     import json
 
     brand = json.loads(Path(config_path).read_text())
@@ -907,9 +990,15 @@ def cobrand_main(config_path):
         written.append(out_dir / name)
         return out_dir / name
 
+    # The agent's own name and number turn the generic "ask your agent" step into a reason
+    # for the client to call them.
+    sections = MOVING_CHECKLIST
+    if brand.get("agent_ref"):
+        sections = tuple((head, tuple(item.replace("your agent", brand["agent_ref"]) for item in items))
+                         for head, items in MOVING_CHECKLIST)
     checklist_doc(out("moving-checklist.pdf"), letter, "Moving Checklist",
-                  "A week-by-week plan from eight weeks out to the first week in your new home.",
-                  MOVING_CHECKLIST, campaign, CHECKLIST_PROMO, brand=brand)
+                  CHECKLIST_SUBTITLE,
+                  sections, campaign, CHECKLIST_PROMO, brand=brand)
     organization_guide(out("moving-box-organization-guide.pdf"), brand=brand, campaign=campaign)
     table_sheet(out("moving-inventory-list.pdf"), letter, "Moving Inventory List",
                 "List what you own room by room: what it is, how many, which box it's in, its condition, and a rough value.",
@@ -920,6 +1009,8 @@ def cobrand_main(config_path):
     label_sheet(out("moving-box-labels-letter.pdf"), PLAIN_LETTER, "Moving Box Labels – Letter paper", cut_lines=True, brand=brand)
     label_sheet(out("moving-box-labels-avery-5164.pdf"), AVERY_5164, "Moving Box Labels – Avery 5164 / 8164", cut_lines=False, brand=brand)
     label_sheet(out("moving-box-labels-avery-5168.pdf"), AVERY_5168, "Moving Box Labels – Avery 5168 / 8168", cut_lines=False, brand=brand)
+    handling_sheet(out("moving-box-handling-labels-avery-5164.pdf"), AVERY_5164, "Fragile, This Side Up, Open First – Avery 5164 / 8164", cut_lines=False, brand=brand)
+    handling_sheet(out("moving-box-handling-labels-letter.pdf"), AVERY_5164, "Fragile, This Side Up, Open First – Letter paper", cut_lines=True, brand=brand)
     table_sheet(out("pcs-move-inventory.pdf"), letter, "PCS Move Inventory",
                 "Your own record of what you own, matched to the movers' tag numbers. Keep it with your orders.",
                 (("Name", 3), ("Pickup date", 2), ("Shipment", 2), ("Page", 1)), PCS_COLUMNS, campaign, ITEM_PROMO, pages=2, brand=brand)
@@ -945,6 +1036,9 @@ def main():
     label_sheet(out("moving-box-labels-letter.pdf"), PLAIN_LETTER, "Moving Box Labels – Letter paper", cut_lines=True)
     label_sheet(out("moving-box-labels-a4.pdf"), PLAIN_A4, "Moving Box Labels – A4 paper", cut_lines=True)
 
+    handling_sheet(out("moving-box-handling-labels-avery-5164.pdf"), AVERY_5164, "Fragile, This Side Up, Open First – Avery 5164 / 8164", cut_lines=False)
+    handling_sheet(out("moving-box-handling-labels-letter.pdf"), AVERY_5164, "Fragile, This Side Up, Open First – Letter paper", cut_lines=True)
+
     box_subtitle = "Number every box, note its room and contents, and tick it off as it's packed and as it arrives."
     box_fields = (("Move", 260), ("Moving day", 150), ("Page", 40))
     for name, size in (("letter", letter), ("a4", A4)):
@@ -956,7 +1050,7 @@ def main():
         table_sheet(out(f"moving-inventory-list-{name}.pdf"), size, "Moving Inventory List", item_subtitle,
                     (("Name", 3), ("Moving day", 2), ("Page", 1)), ITEM_COLUMNS, "pdf-inventory-list", ITEM_PROMO, pages=2)
 
-    checklist_subtitle = "A week-by-week plan from eight weeks out to the first week in your new home."
+    checklist_subtitle = CHECKLIST_SUBTITLE
     for name, size in (("letter", letter), ("a4", A4)):
         checklist_doc(out(f"moving-checklist-{name}.pdf"), size, "Moving Checklist", checklist_subtitle,
                       MOVING_CHECKLIST, "pdf-moving-checklist", CHECKLIST_PROMO)
