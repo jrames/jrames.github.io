@@ -4,15 +4,16 @@
   // www.jefframes.com/reel-drinks/. The GitHub-hosted URLs stay live (the privacy policy URL in
   // App Store Connect, links already shared); their canonical tags point here.
   //
-  // reeldrinks.xyz was the web beta's Pages custom domain. Move that to beta.reeldrinks.xyz
-  // before deploying: a hostname can be the custom domain of only one Pages project or Worker.
-  // Cut-over steps: ../../../ReelDrinks/docs/marketing-site.md.
+  // reeldrinks.xyz was the web beta's Pages custom domain until 2026-12-09; the beta is now at
+  // beta.reeldrinks.xyz. The apex keeps the proxied DNS record Pages created, so it is a zone
+  // route rather than a custom domain (a custom domain needs that record deleted first).
+  // Cut-over notes: ../../../ReelDrinks/docs/marketing-site.md.
   "name": "reeldrinks-site",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "routes": [
-    { "pattern": "reeldrinks.xyz", "custom_domain": true },
+    { "pattern": "reeldrinks.xyz/*", "zone_name": "reeldrinks.xyz" },
     { "pattern": "www.reeldrinks.xyz", "custom_domain": true }
   ],
   "observability": { "enabled": true }
