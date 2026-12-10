@@ -95,3 +95,8 @@ The guides cite dated primary sources (FTC, CFPB, USA.gov, NAIC) and stay conser
 issuer names, no legal dollar limits or deadlines. Re-check sources before changing claims and update the
 "Sources checked" dates. The app isn't on the App Store yet, so there's no App Store link; keep app claims
 in step with `../WalletReady/docs/` (no full card numbers, PINs or passwords; data stays on the iPhone).
+
+Screenshots in `wallet-ready/assets/screenshots/` are real simulator captures (iPhone 17 Pro, 640px-wide
+WebP) with made-up data: no real bank names, and 555-01xx phone numbers. To retake them, put a
+`PersistedState` JSON at `tmp/WalletReadyUITests-<id>.json` in the app's data container and launch with
+`SIMCTL_CHILD_WALLET_READY_UI_TEST_STATE_ID=<id>`.
