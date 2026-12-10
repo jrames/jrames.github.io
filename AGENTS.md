@@ -80,3 +80,18 @@ App Store links carry `pt=119038783` (the ASC provider token) and a per-page cam
 `web-pcs`, `web-organizing-guide`. PDF QR codes use `pdf-*` campaigns (`PROVIDER_TOKEN` in the generator). Apple
 ignores `ct` without `pt`. GoatCounter click names are `app-store-<page>-<placement>` so
 clicks can be read per page.
+
+## Wallet Ready (wallet-ready/)
+
+`wallet-ready/` is the hand-written marketing site for the unreleased Wallet Ready iPhone app, served at
+https://www.jefframes.com/wallet-ready/. Internal links are relative; canonical, `og:url`, JSON-LD and
+`sitemap.xml` use that URL. Pages: home, `guides/` (hub), `guides/lost-wallet-checklist/`,
+`guides/prepare-your-wallet/`, `guides/identity-protection/`, and `privacy/`, sharing
+`wallet-ready/assets/style.css`. GoatCounter uses `jefframes.goatcounter.com` with host-prefixed paths,
+as on the Box Tracker pages. A new guide needs a `sitemap.xml` entry and a card on the home page and
+the guides hub.
+
+The guides cite dated primary sources (FTC, CFPB, USA.gov, NAIC) and stay conservative: U.S.-only, no
+issuer names, no legal dollar limits or deadlines. Re-check sources before changing claims and update the
+"Sources checked" dates. The app isn't on the App Store yet, so there's no App Store link; keep app claims
+in step with `../WalletReady/docs/` (no full card numbers, PINs or passwords; data stays on the iPhone).

@@ -117,3 +117,18 @@ it to the Gemfile if you decide to.
   Film ids are Wikidata ids from the movies Worker's `/v1/search?q=`.
 - List and landing grids show each film's best drink not already on that grid (same-mood
   films share top picks); film pages keep the full lineup (signatures, then the first 5 picks).
+
+## Wallet Ready (wallet-ready/)
+
+`wallet-ready/` is the hand-written marketing site for the unreleased Wallet Ready iPhone app, served at
+https://www.jefframes.com/wallet-ready/. Internal links are relative; canonical, `og:url`, JSON-LD and
+`sitemap.xml` use that URL. Pages: home, `guides/` (hub), `guides/lost-wallet-checklist/`,
+`guides/prepare-your-wallet/`, `guides/identity-protection/`, and `privacy/`, sharing
+`wallet-ready/assets/style.css`. GoatCounter uses `jefframes.goatcounter.com` with host-prefixed paths,
+as on the Box Tracker pages. A new guide needs a `sitemap.xml` entry and a card on the home page and
+the guides hub.
+
+The guides cite dated primary sources (FTC, CFPB, USA.gov, NAIC) and stay conservative: U.S.-only, no
+issuer names, no legal dollar limits or deadlines. Re-check sources before changing claims and update the
+"Sources checked" dates. The app isn't on the App Store yet, so there's no App Store link; keep app claims
+in step with `../WalletReady/docs/` (no full card numbers, PINs or passwords; data stays on the iPhone).
