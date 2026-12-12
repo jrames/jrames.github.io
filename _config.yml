@@ -38,9 +38,9 @@ exclude:
   - .sass-cache/
   - .jekyll-cache/
 
-# Include additional files or folders (optional)
-# include:
-#   - assets/css/custom.css
+# Publish the public key required by Tesla Fleet API.
+include:
+  - .well-known
 
 # Future posts
 future: true # Allows you to see posts dated in the future when testing locally
