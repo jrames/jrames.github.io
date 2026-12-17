@@ -2,6 +2,17 @@ const CANONICAL_HOST = "movingboxtracker.com";
 const ORIGIN = "https://www.jefframes.com";
 const ORIGIN_PREFIX = "/box-tracker";
 
+// Box labels printed by the app encode https://movingboxtracker.com/b/<box UUID>. With the
+// app installed, iOS opens the box; without it, the visitor gets the landing page below.
+const APP_ID = "V9Y8CR6448.com.jefframes.movingboxtracker";
+const APP_STORE_URL = "https://apps.apple.com/us/app/moving-box-tracker-find-items/id6762944912?pt=119038783&ct=label&mt=8";
+const AASA_PATHS = new Set(["/.well-known/apple-app-site-association", "/apple-app-site-association"]);
+const AASA = JSON.stringify({
+  applinks: {
+    details: [{ appIDs: [APP_ID], components: [{ "/": "/b/*", comment: "Box label QR codes" }] }],
+  },
+});
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
@@ -14,6 +25,24 @@ export default {
 
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+    }
+
+    if (AASA_PATHS.has(url.pathname)) {
+      // Apple's CDN requires a direct 200 with a JSON content type and no redirects.
+      return new Response(request.method === "HEAD" ? null : AASA, {
+        headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" },
+      });
+    }
+
+    if (url.pathname === "/b" || url.pathname.startsWith("/b/")) {
+      return new Response(request.method === "HEAD" ? null : LABEL_PAGE, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+          // Every label has its own URL; none of them should be indexed.
+          "X-Robots-Tag": "noindex",
+        },
+      });
     }
 
     const upstream = new URL(ORIGIN_PREFIX + url.pathname + url.search, ORIGIN);
@@ -61,3 +90,52 @@ function rewriteLocation(location, requestURL) {
   }
   return target.toString();
 }
+
+// The box ID in the path is never read or logged: GoatCounter counts every label scan as /b/.
+const LABEL_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>This box was packed with Moving Box Tracker</title>
+  <meta name="description" content="Scan a box label to see what's inside. Moving Box Tracker keeps an inventory of every box, with printable QR labels." />
+  <meta name="apple-itunes-app" content="app-id=6762944912" />
+  <link rel="icon" href="/assets/app/app-icon.png" />
+  <script>window.goatcounter = { path: function () { return location.host + "/b/" } }</script>
+  <script data-goatcounter="https://jefframes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <style>
+    :root { --ink: #161718; --muted: #696b70; --canvas: #f7f6f3; --surface: #fff; --warm-deep: #9a5d20; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 24px;
+      color: var(--ink); background: var(--canvas);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    main {
+      width: min(460px, 100%); padding: 40px 32px; text-align: center; background: var(--surface);
+      border-radius: 32px; box-shadow: 0 24px 70px rgba(30, 27, 22, .10);
+    }
+    .icon { width: 88px; height: 88px; margin: 0 auto 24px; border-radius: 20px; box-shadow: 0 8px 22px rgba(122, 77, 28, .2); }
+    .eyebrow { margin: 0 0 10px; color: var(--warm-deep); font-size: .78rem; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 1.9rem; line-height: 1.1; letter-spacing: -.04em; }
+    p { margin: 16px 0 0; color: #4f5155; }
+    .badge { display: inline-block; margin-top: 28px; }
+    .badge img { height: 52px; width: auto; display: block; }
+    .note { margin-top: 24px; color: var(--muted); font-size: .88rem; }
+    .note a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="icon" src="/assets/app/app-icon.png" alt="" width="88" height="88" />
+    <p class="eyebrow">Scanned a box label</p>
+    <h1>This box was packed with Moving Box Tracker</h1>
+    <p>The person who packed it can open this label in the app to see exactly what's inside. Get the app to pack, label, and find everything in your own move.</p>
+    <a class="badge" data-goatcounter-click="app-store-label" href="${APP_STORE_URL.replaceAll("&", "&amp;")}"><img src="/assets/app/appstore-badge.svg" alt="Download on the App Store" /></a>
+    <p class="note">Free to organize unlimited boxes. <a href="/">More about Moving Box Tracker</a></p>
+  </main>
+</body>
+</html>
+`;
