@@ -11,5 +11,10 @@
     { "pattern": "movingboxtracker.com", "custom_domain": true },
     { "pattern": "www.movingboxtracker.com", "custom_domain": true }
   ],
+  // Android waitlist signups from /android/. After adding a file to migrations/, run
+  // `npx wrangler d1 migrations apply movingboxtracker-signups --remote` before deploying.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "movingboxtracker-signups", "database_id": "74d295e2-34bf-4c73-9afd-f52bc84598a0" }
+  ],
   "observability": { "enabled": true }
 }

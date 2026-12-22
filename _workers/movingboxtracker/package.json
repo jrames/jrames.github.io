@@ -1,9 +1,11 @@
 {
   "name": "movingboxtracker-site",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "wrangler": "^4.146.0"

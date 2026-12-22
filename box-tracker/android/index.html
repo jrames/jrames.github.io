@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moving Box Tracker for Android: Get Notified</title>
+  <meta name="description" content="Moving Box Tracker is iPhone and iPad only today. Leave your email and you'll hear once if an Android or web version launches." />
+  <link rel="canonical" href="https://movingboxtracker.com/android/" />
+  <link rel="icon" href="../assets/app/app-icon.png" />
+  <link rel="stylesheet" href="../assets/css/guide.css" />
+  <meta property="og:title" content="Moving Box Tracker for Android: get notified" />
+  <meta property="og:description" content="iPhone and iPad only today. Leave your email to hear once if an Android or web version launches." />
+  <meta property="og:image" content="https://movingboxtracker.com/assets/app/app-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://movingboxtracker.com/android/" />
+  <script>window.goatcounter = { path: function (p) { return location.host + p } }</script>
+  <script data-goatcounter="https://jefframes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <style>
+    .signup-hero { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 64px; padding: 72px 0 80px; }
+    .signup-hero h1 { font-size: clamp(2.6rem, 5vw, 4rem); }
+    .signup { padding: 34px; border: 1px solid var(--line); border-radius: 32px; background: var(--surface); box-shadow: var(--shadow); }
+    .signup label { display: block; font-weight: 700; }
+    .signup input[type="email"] { width: 100%; min-height: 52px; margin-top: 8px; padding: 0 16px; border: 1px solid #8d8a83; border-radius: 14px; background: white; color: var(--ink); font: inherit; }
+    .signup fieldset { margin: 24px 0 0; padding: 0; border: 0; }
+    .signup legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
+    .signup .choice { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 400; cursor: pointer; }
+    .signup .choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--warm-deep); }
+    .signup button { width: 100%; min-height: 52px; margin-top: 22px; border: 0; border-radius: 14px; background: #0566ca; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    .signup button:hover { background: #0454a8; }
+    .signup :focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+    .signup .fine { margin: 16px 0 0; color: var(--muted); font-size: .88rem; }
+    .trap { position: absolute; left: -9999px; }
+    @media (max-width: 900px) { .signup-hero { grid-template-columns: 1fr; gap: 36px; padding: 44px 0 56px; } }
+    @media (max-width: 660px) { .signup { padding: 26px 22px; border-radius: 24px; } }
+  </style>
+</head>
+<body id="top">
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../"><img src="../assets/app/app-icon.png" alt="" />Box Tracker</a>
+      <div class="nav-right">
+        <div class="nav-links"><a href="../#guides">Free printables</a></div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="wrap signup-hero">
+      <div>
+        <p class="eyebrow">Android</p>
+        <h1>On Android? Get notified.</h1>
+        <p class="lede">Moving Box Tracker only runs on iPhone and iPad today. I'm deciding whether to build a version for Android phones, and signups here will help me choose.</p>
+      </div>
+      <!-- Absolute action: this page is also served from www.jefframes.com, which has no signup handler. -->
+      <form class="signup" action="https://movingboxtracker.com/android/signup" method="post">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
+        <fieldset>
+          <legend>Which fits you best?</legend>
+          <label class="choice"><input type="radio" name="role" value="moving" required />I'm moving</label>
+          <label class="choice"><input type="radio" name="role" value="helping" />I'm helping someone move</label>
+          <label class="choice"><input type="radio" name="role" value="agent" />I'm an agent or property manager</label>
+        </fieldset>
+        <div class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <input type="hidden" name="source" value="direct" />
+        <button type="submit">Notify me</button>
+        <p class="fine">You'll get one email if it launches, and nothing else. <a href="../privacy/#android-list">Privacy</a></p>
+      </form>
+    </section>
+
+    <section class="wrap section" style="padding-top: 0;">
+      <div class="section-head">
+        <h2>Moving soon? These work on any phone.</h2>
+        <p>Free PDFs you can print or fill in on screen. No app needed.</p>
+      </div>
+      <nav class="related" aria-label="Free moving printables">
+        <a href="../printable-moving-labels/"><h3>Printable box labels</h3><span>Avery 5164, 5168, or plain paper.</span></a>
+        <a href="../moving-inventory-list/"><h3>Moving inventory list</h3><span>Room by room, with box numbers.</span></a>
+        <a href="../moving-checklist/"><h3>Moving checklist</h3><span>Week by week, from eight weeks out.</span></a>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© 2026 Box Tracker · Made by Jeff Rames</span>
+    <span class="footer-links"><a href="../">Moving Box Tracker</a><a href="../for-agents/">For agents</a><a href="../privacy/">Privacy</a></span>
+  </footer>
+  <script>
+    // Links here carry ?from=<page> so signups show which page sent them.
+    (function () {
+      var from = new URLSearchParams(location.search).get("from");
+      if (from) document.querySelector('input[name="source"]').value = from;
+    })();
+  </script>
+</body>
+</html>

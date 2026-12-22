@@ -1,3 +1,5 @@
+import { handleAndroidSignup } from "./android-signup.js";
+
 const CANONICAL_HOST = "movingboxtracker.com";
 const ORIGIN = "https://www.jefframes.com";
 const ORIGIN_PREFIX = "/box-tracker";
@@ -14,7 +16,7 @@ const AASA = JSON.stringify({
 });
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.hostname !== CANONICAL_HOST || url.protocol !== "https:") {
@@ -22,6 +24,8 @@ export default {
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
+
+    if (url.pathname === "/android/signup") return handleAndroidSignup(request, env);
 
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
@@ -135,6 +139,7 @@ const LABEL_PAGE = `<!DOCTYPE html>
     <p>The person who packed it can open this label in the app to see exactly what's inside. Get the app to pack, label, and find everything in your own move.</p>
     <a class="badge" data-goatcounter-click="app-store-label" href="${APP_STORE_URL.replaceAll("&", "&amp;")}"><img src="/assets/app/appstore-badge.svg" alt="Download on the App Store" /></a>
     <p class="note">Free to organize unlimited boxes. <a href="/">More about Moving Box Tracker</a></p>
+    <p class="note">The app is for iPhone and iPad. On Android? <a data-goatcounter-click="android-label" href="/android/?from=label">Get notified</a></p>
   </main>
 </body>
 </html>
