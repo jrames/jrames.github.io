@@ -1,9 +1,8 @@
 """The launch pages of the Reel Drinks site: home page sections, support/FAQ and press kit.
 
 Imported by reel_drinks_pages.py, which wraps these bodies in the shared page chrome. Settings (App Store
-URL, price, support email, screenshots) come from the top of _tools/reel-drinks/films.json. Pricing copy
-follows the app repo's docs/business.md: in-stock films are free, a special order uses the one free
-rental or a one-time Lifetime Membership, and there is no subscription.
+URL, support email, screenshots) come from the top of _tools/reel-drinks/films.json. The pages say nothing
+about price: 1.0 launches free, and the app repo's docs/business.md says not to promise "free forever".
 """
 
 import html
@@ -119,40 +118,6 @@ def screenshots_section(site):
     </section>"""
 
 
-def pricing_section(site):
-    price = e(site.get("price", ""))
-    return f"""    <section id="pricing" class="section">
-      <p class="eyebrow">Rental rates</p>
-      <h2 class="section-head">Free to browse. Pay once if you want more.</h2>
-      <p class="section-lede">Every film in Reel Drinks is either <strong class="in-stock">in stock</strong> or a
-      <strong class="special">special order</strong>, and the app shows which before you tap.</p>
-      <div class="rates">
-        <div class="rate">
-          <span class="sticker cyan">In stock</span>
-          <h3>Free</h3>
-          <p>Any film someone has already paired opens in a moment, free for everyone.</p>
-          <ul>
-            <li>Every in-stock film and its full lineup</li>
-            <li>Back Bar, recipes, scaling, My Tapes and sharing</li>
-            <li>One free special order, on the house</li>
-          </ul>
-        </div>
-        <div class="rate member">
-          <span class="sticker yellow">Special order</span>
-          <h3>Lifetime Membership <span class="price">{price} once</span></h3>
-          <p>Pair any film nobody has paired yet, whenever you like.</p>
-          <ul>
-            <li>Special orders for any film</li>
-            <li>One purchase. No subscription, ever.</li>
-            <li>Restore it on a new iPhone</li>
-          </ul>
-        </div>
-      </div>
-      <p class="fine">A special order is the one time a film's lineup is made. After that, the film is in stock for
-      everyone. If a special order doesn't finish, it doesn't use your free rental.</p>
-    </section>"""
-
-
 def home_body(site, cards, list_links):
     return f"""  <main class="shell wide">
     <header class="hero landing">
@@ -162,7 +127,7 @@ def home_body(site, cards, list_links):
       <p class="lede">Pick a film and Reel Drinks pours a lineup of drinks that suit its mood, era, setting and colors.
       Every one is an established recipe, never an invented one. Then it checks your bottles.</p>
       <div class="actions">{store_buttons(site, "home", "hero")}</div>
-      <p class="fine center">Free to download, with an optional one-time membership. For adults of legal drinking age.</p>
+      <p class="fine center">For adults of legal drinking age.</p>
     </header>
     <section class="how">
       <div><span class="num">01</span><h3>Pick a film</h3><p>Search any movie, or browse New Releases and the films you've rented lately.</p></div>
@@ -171,7 +136,6 @@ def home_body(site, cards, list_links):
     </section>
 {features_section()}
 {screenshots_section(site)}
-{pricing_section(site)}
     <section id="pairings" class="section">
       <p class="eyebrow">Staff picks</p>
       <h2 class="section-head">Tonight's pairings</h2>
@@ -191,8 +155,7 @@ def home_body(site, cards, list_links):
 def home_ld(site):
     app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Reel Drinks",
            "alternateName": APP_STORE_TITLE, "description": SHORT_DESCRIPTION, "operatingSystem": "iOS",
-           "applicationCategory": "LifestyleApplication", "image": absolute(f"{BASE}/assets/press/reel-drinks-icon-1024.png"), "url": absolute(f"{BASE}/"),
-           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+           "applicationCategory": "LifestyleApplication", "image": absolute(f"{BASE}/assets/press/reel-drinks-icon-1024.png"), "url": absolute(f"{BASE}/")}
     if site.get("appStoreURL"):
         app["downloadUrl"] = site["appStoreURL"]
     return app
@@ -209,8 +172,8 @@ FAQ = [
          "Yes. Every recipe is an established drink from IBA specs, bar publications or classic bar books, written up in our "
          "own words and checked for balance. The About screen (the info button on the Rent tab) lists the sources."),
         ("Why does a new film take a few seconds?",
-         "A film nobody has paired yet is a special order: its lineup is made the first time anyone opens it, which takes "
-         "10 to 20 seconds. Spin the tape while you wait. After that it's in stock and opens in a moment for everyone."),
+         "A film's lineup is made the first time anyone opens it, which takes 10 to 20 seconds. Spin the tape while you "
+         "wait. After that it opens in a moment for everyone."),
         ("A friend got the same drinks in a different order. Why?",
          "The app shuffles the lower part of a lineup so that you don't see the same drinks film after film. The top two "
          "picks stay put."),
@@ -221,21 +184,6 @@ FAQ = [
          "films can be missing for a while."),
         ("A pairing doesn't fit the film, or has a mistake.",
          "Please tell us: email the film and the drink name, and we'll fix it for everyone."),
-    ]),
-    ("Pricing and purchases", [
-        ("What's the difference between in stock and a special order?",
-         "A film someone has already paired is in stock: it's free and opens right away. A film nobody has paired yet is a "
-         "special order. Search shows a sticker on every film, so you know which is which before you tap."),
-        ("What do I get for free?",
-         "Every in-stock film, plus the Back Bar, every recipe, scaling, My Tapes and sharing. You also get one free special order."),
-        ("What does Lifetime Membership include?",
-         "Special orders for any film, whenever you like, for a single one-time purchase. There's no subscription."),
-        ("Does a special order that fails use my free rental?",
-         "No. A rental is used only when a special order comes back with a full lineup."),
-        ("How do I restore my membership on a new iPhone?",
-         "Sign in with the same Apple Account, open the membership card on the Rent tab and tap Restore Purchases."),
-        ("How do I get a refund?",
-         "Purchases go through Apple, so refunds do too: request one at reportaproblem.apple.com."),
     ]),
     ("Back Bar", [
         ("How do I add my bottles?",
@@ -283,7 +231,7 @@ def support_body(site):
     <header class="hero">
       <p class="eyebrow">Customer service desk</p>
       <h1>Help &amp; FAQ</h1>
-      <p class="lede">Answers to the usual questions about pairings, pricing and your Back Bar. Still stuck? Write to us and a person will reply.</p>
+      <p class="lede">Answers to the usual questions about pairings, your Back Bar and your data. Still stuck? Write to us and a person will reply.</p>
     </header>
     <section class="contact-card">
       <div>
@@ -296,8 +244,8 @@ def support_body(site):
     </section>
 {chr(10).join(groups)}
     <section class="cta">
-      <h2>Not a member yet?</h2>
-      <p>Reel Drinks is free to download; every in-stock film is free.</p>
+      <h2>What are you watching tonight?</h2>
+      <p>Pick a film and pair it with something real.</p>
       <div class="actions">{store_buttons(site, "support", "footer")}</div>
     </section>
   </main>"""
@@ -313,7 +261,6 @@ def support_ld():
 
 def press_body(site):
     email = e(site.get("supportEmail", ""))
-    price = e(site.get("price", ""))
     store = (f'<a href="{e(site["appStoreURL"])}">{e(site["appStoreURL"])}</a>' if site.get("appStoreURL")
              else '<span class="pending">Link at launch</span>')
     shots = "\n".join(screenshot_figure(s, full_size_link=True) for s in site.get("screenshots", []))
@@ -332,7 +279,6 @@ def press_body(site):
         <dt>App Store title</dt><dd>{e(APP_STORE_TITLE)}</dd>
         <dt>Tagline</dt><dd>{e(TAGLINE)}</dd>
         <dt>Platform</dt><dd>iPhone, iOS 26.2 or later</dd>
-        <dt>Price</dt><dd>Free download. Lifetime Membership is an optional {price} one-time purchase. No subscription.</dd>
         <dt>Release</dt><dd><span class="pending">Launch date to come</span>; public beta on TestFlight now</dd>
         <dt>App Store</dt><dd>{store}</dd>
         <dt>Developer</dt><dd>Jeff Rames, independent</dd>

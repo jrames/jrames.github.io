@@ -4,7 +4,7 @@
     python3 _tools/reel_drinks_pages.py            # build from cached answers, fetching any missing
     python3 _tools/reel_drinks_pages.py --refresh  # re-fetch every answer first
 
-Films, lists, the beta and App Store links, the price and the screenshots live in _tools/reel-drinks/films.json;
+Films, lists, the beta and App Store links and the screenshots live in _tools/reel-drinks/films.json;
 the home, support and press-kit content is in reel_drinks_marketing.py. Answers come from the drinks
 Worker's free `GET /v1/films/{id}/answer` and are cached in _tools/reel-drinks/answers/ so builds are
 repeatable. The script never generates an answer (that's a paid model call): pair a new film in the
@@ -184,7 +184,6 @@ def page(title, description, path, body, json_ld=None, image="assets/app-icon.pn
       <a class="brand" href="{BASE}/"><img src="{BASE}/assets/app-icon.png" alt="" />Reel Drinks</a>
       <div class="nav-links">
         <a class="nav-link wide-only" href="{BASE}/#features">Features</a>
-        <a class="nav-link" href="{BASE}/#pricing">Pricing</a>
         <a class="nav-link wide-only" href="{BASE}/christmas-movie-cocktails/">Christmas movies</a>
         <a class="nav-link" href="{BASE}/support/">Support</a>
       </div>
@@ -340,13 +339,13 @@ def landing_page(films, lists, picks_by_film, site):
     cards = "\n".join(film_card(f, d, show_blurb=True) for f, d in varied(featured, picks_by_film))
     list_links = "".join(f'<a class="button ghost" href="{BASE}/{l["slug"]}/">{e(l["title"])} →</a>' for l in lists)
     return page(f"{marketing.APP_STORE_TITLE} | Cocktail Pairings for Any Film",
-                "Reel Drinks pairs movies with real, established cocktail recipes, then shows what you can make with the bottles you have. Free on iPhone.",
+                "Reel Drinks pairs movies with real, established cocktail recipes, then shows what you can make with the bottles you have. For iPhone.",
                 f"{BASE}/", marketing.home_body(site, cards, list_links), marketing.home_ld(site))
 
 
 def support_page(site):
     return page("Reel Drinks Support: Help and FAQ",
-                "Help with Reel Drinks: pairings, in-stock films and special orders, Lifetime Membership, the Back Bar, iCloud sync and contacting support.",
+                "Help with Reel Drinks: pairings, the Back Bar, iCloud sync and contacting support.",
                 f"{BASE}/support/", marketing.support_body(site), marketing.support_ld())
 
 
@@ -385,7 +384,7 @@ def main():
     categories = {c["id"]: c for c in catalog["categories"]}
     films, lists = config["films"], config.get("lists", [])
     marketing.CANONICAL_ROOT = config.get("canonicalURL") or marketing.CANONICAL_ROOT
-    site = {key: config.get(key) for key in ("betaURL", "appStoreURL", "price", "supportEmail", "screenshots")}
+    site = {key: config.get(key) for key in ("betaURL", "appStoreURL", "supportEmail", "screenshots")}
     for film in films:
         film.setdefault("slug", slugify(film["title"]))
     films_by_id = {f["id"]: f for f in films}
