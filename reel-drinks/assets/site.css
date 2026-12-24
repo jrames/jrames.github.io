@@ -101,6 +101,7 @@ h1 .year, .card .year { color: var(--cyan); font-weight: 600; font-size: .5em; l
 .how p { margin: 0; color: var(--night-muted); font-size: .92rem; }
 .how .num { color: var(--marquee); padding: 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.grid + .section-title { margin-top: 40px; }
 .card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding: 22px 20px 20px; border-radius: 14px; background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: transform .15s; }
 .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--stripe); }
 .card:hover { transform: translateY(-3px); }

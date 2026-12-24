@@ -238,6 +238,9 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
         meta = " · ".join(part for part in [recipe["name"], glass_label(recipe.get("glass"))] if part)
         tag = '<span class="tag">On screen</span>' if drink.get("signature") else ""
         garnish = f'<p class="garnish"><strong>Garnish:</strong> {e(recipe["garnish"])}</p>' if recipe.get("garnish") else ""
+        touch = next((t for t in answer.get("touches", []) if t["recipe"] == recipe["id"]), None)
+        tip = (f'<p class="garnish"><strong>{e(touch["title"])}</strong> '
+               f'{e(touch["reason"])} {e(touch["how"])}</p>') if touch else ""
         cut = ""
         if "cut" in drink:
             c = drink["cut"]
@@ -248,6 +251,7 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
           <p>{e(c['note'])} {e(c['how'])}</p>
           {recipe_block(c['recipeData'], categories)}
         </div>"""
+        extras = ("        " + garnish + tip).rstrip()
         cards.append(f"""      <details class="drink"{' open' if index == 0 else ''}>
         <summary>
           <span class="num">{index + 1:02d}</span>
@@ -255,10 +259,11 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
           <span class="blurb">{e(drink['blurb'])}</span></span>
         </summary>
         {recipe_block(recipe, categories)}
-        {garnish}{cut}
+{extras}{cut}
       </details>""")
 
     reasons = "".join(f"<li>{e(reason)}</li>" for reason in answer.get("reasons", [])[:4])
+    reason_list = f'      <ul class="reasons">{reasons}</ul>' if reasons else ""
     more = []
     for film_list in lists:
         if film["id"] not in film_list["films"]:
@@ -279,7 +284,7 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
       <p class="eyebrow">Now pairing</p>
       <h1>{e(film['title'])} <span class="year">{film['year']}</span></h1>
       <p class="lede">{len(drinks)} real cocktails to drink with {e(film['title'])}, each one matched to the film.</p>
-      <ul class="reasons">{reasons}</ul>
+{reason_list}
     </header>
     <section class="lineup">
 {chr(10).join(cards)}
@@ -313,18 +318,30 @@ def varied(films, picks_by_film):
     return chosen
 
 
-def list_page(film_list, films_by_id, picks_by_film, site):
+def list_page(film_list, lists, films_by_id, picks_by_film, site):
     films = [films_by_id[i] for i in film_list["films"] if i in picks_by_film]
-    cards = "\n".join(film_card(f, d, show_blurb=True) for f, d in varied(films, picks_by_film))
+    grids = []
+    sections = film_list.get("sections", {})
+    for film, drink in varied(films, picks_by_film):
+        heading = sections.get(film["id"])
+        if heading or not grids:
+            grids.append((heading, []))
+        grids[-1][1].append(film_card(film, drink, show_blurb=True))
+    content = ""
+    for heading, cards in grids:
+        if heading:
+            content += f'    <h2 class="section-title">{e(heading)}</h2>\n'
+        content += f'    <div class="grid">{chr(10).join(cards)}</div>\n'
+    related = "".join(f'<a href="{BASE}/{other["slug"]}/">{e(other["title"])} →</a>'
+                      for other in lists if other != film_list)
     body = f"""  <main class="shell">
     <header class="hero">
       <p class="eyebrow">Staff picks</p>
       <h1>{e(film_list['title'])}</h1>
       <p class="lede">{e(film_list['intro'])}</p>
     </header>
-    <section class="grid">
-{cards}
-    </section>
+{content}
+    <p class="more">{related}</p>
 {cta(site, "list", "Pair any movie with what's on your shelf")}
   </main>"""
     json_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": film_list["title"],
@@ -395,6 +412,11 @@ def main():
         if film["id"] in answers:
             drinks = lineup(answers[film["id"]], recipes)
             if drinks:
+                # Open the editorial selection first on its recipe page.
+                if featured := film.get("featuredRecipe"):
+                    if not any(d["recipe"]["id"] == featured for d in drinks):
+                        raise ValueError(f"{film['title']} is missing {featured}")
+                    drinks.sort(key=lambda d: d["recipe"]["id"] != featured)
                 picks_by_film[film["id"]] = drinks
 
     paths = [f"{BASE}/", f"{BASE}/support/", f"{BASE}/press-kit/"]
@@ -405,7 +427,7 @@ def main():
               film_page(film, picks_by_film[film["id"]], answers[film["id"]], lists, films_by_id, picks_by_film, categories, site))
         paths.append(f"{BASE}/pairings/{film['slug']}/")
     for film_list in lists:
-        write(OUT / film_list["slug"] / "index.html", list_page(film_list, films_by_id, picks_by_film, site))
+        write(OUT / film_list["slug"] / "index.html", list_page(film_list, lists, films_by_id, picks_by_film, site))
         paths.append(f"{BASE}/{film_list['slug']}/")
     write(OUT / "index.html", landing_page(films, lists, picks_by_film, site))
     write(OUT / "support" / "index.html", support_page(site))

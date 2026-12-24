@@ -1,0 +1,87 @@
+{
+ "cuts": [],
+ "picks": [
+  {
+   "id": "old-cuban",
+   "name": "Born on New Year's",
+   "blurb": "Adaline arrived a minute into 1908 and has a long history with midnight. Aged rum, mint and sparkling wine."
+  },
+  {
+   "id": "brandy-crusta",
+   "name": "Twenty-Nine, Again",
+   "blurb": "Some classics simply refuse to show their age. This cognac one is older than Adaline and just as well turned out."
+  },
+  {
+   "id": "martinez",
+   "name": "Alias Jennifer Larson",
+   "blurb": "A new name, an old soul and impeccable manners. The gin and sweet vermouth were here before the Martini too."
+  },
+  {
+   "id": "boothby",
+   "name": "The New Year's Invitation",
+   "blurb": "She has seen more December thirty-firsts than anyone else in the room. Rye gets a sparkling wine finish anyway."
+  },
+  {
+   "id": "negroni-sbagliato",
+   "name": "Forty Years Married",
+   "blurb": "William and Kathy's anniversary calls for bubbles. Campari and sweet vermouth cover the more complicated feelings at the table."
+  },
+  {
+   "id": "star",
+   "name": "A Comet Named Della",
+   "blurb": "William the astronomer named one for the woman he lost, a hard gesture to top. Apple brandy and sweet vermouth try."
+  },
+  {
+   "id": "black-manhattan",
+   "name": "A Bookish Bouquet",
+   "blurb": "Ellis courts with a stack of books where a bouquet should be. Rye and amaro for a woman who reads."
+  },
+  {
+   "id": "old-fashioned",
+   "name": "Trivial Pursuit Ringer",
+   "blurb": "History is easy when you were there for it. Bourbon and bitters for anyone who had to learn it from a book."
+  },
+  {
+   "id": "new-fashioned",
+   "name": "Down in the Archives",
+   "blurb": "She handles old film and older photographs for a living. Sake and Lillet make something new enough to surprise her."
+  },
+  {
+   "id": "reno",
+   "name": "A Fresh Set of Papers",
+   "blurb": "Every ten years, a new town and a new name. This bitter blend of amaro and gentian is harder to forget."
+  },
+  {
+   "id": "french-connection",
+   "name": "The Photo Album",
+   "blurb": "Old pictures, the same face, awkward questions. Cognac and amaretto are good company while you do the arithmetic."
+  },
+  {
+   "id": "stinger",
+   "name": "Mother Looks Younger",
+   "blurb": "Flemming gets the senior discount and Adaline gets carded. Cognac and mint, for a family that has stopped explaining."
+  },
+  {
+   "id": "japanese-highball",
+   "name": "Keep It Casual",
+   "blurb": "She has strict rules about not getting attached, and Ellis has not read them. Japanese whisky and soda, no strings."
+  },
+  {
+   "id": "calypso",
+   "name": "The Old Beach Cottage",
+   "blurb": "Adaline's parents kept a cottage at the beach, which is sound planning. Dark rum, port and pineapple need no packing."
+  },
+  {
+   "id": "sweet-vermouth-cocktail",
+   "name": "San Francisco, Unhurried",
+   "blurb": "Adaline has known this city since 1908 and sees no reason to rush. Sweet vermouth and bitters keep the same pace."
+  }
+ ],
+ "touches": [
+  {
+   "recipe": "black-manhattan",
+   "touch": "peel-rose",
+   "reason": "Ellis picked books with flowers in their titles. This one you can skip reading."
+  }
+ ]
+}
