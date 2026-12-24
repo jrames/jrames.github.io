@@ -72,8 +72,10 @@ def load_answers(films, catalog_version, refresh):
     return answers
 
 
-def lineup(answer, recipes):
-    """The film's drinks as the app's ideal lineup shows them (signatures, then the model's picks), except that a straight-pour signature follows the first cocktail."""
+def lineup(answer, recipes, edit):
+    """Select only stored pairings. Rank before truncation so lower picks can be featured."""
+    promoted = edit.get("promote", [])
+    touches = {t["recipe"]: t for t in answer.get("touches", [])}
     cuts = {cut["classic"]: cut for cut in answer.get("cuts", [])}
     drinks, seen = [], set()
     for signature in answer.get("signatures", []):
@@ -82,8 +84,6 @@ def lineup(answer, recipes):
             drinks.append({"recipe": recipes[signature["id"]], "name": signature["name"],
                            "blurb": signature.get("sceneNote") or "", "signature": signature})
     for pick in answer.get("picks", []):
-        if len(drinks) >= LINEUP_SIZE:
-            break
         if pick["id"] in recipes and pick["id"] not in seen:
             seen.add(pick["id"])
             drinks.append({"recipe": recipes[pick["id"]], "name": pick["name"], "blurb": pick["blurb"]})
@@ -93,10 +93,20 @@ def lineup(answer, recipes):
     rest = [d for d in drinks if d not in pours]
     if pours and rest:
         drinks = rest[:1] + pours + rest[1:]
+    if missing := set(promoted) - seen:
+        raise ValueError(f"Missing editorial picks: {missing}")
+    rank = {key: i for i, key in enumerate(promoted)}
+    drinks.sort(key=lambda d: rank.get(d["recipe"]["id"], len(rank)))
+    drinks = drinks[:LINEUP_SIZE]
+    seen = {d["recipe"]["id"] for d in drinks}
     for drink in drinks:
+        key = drink["recipe"]["id"]
+        drink.update(edit.get("copy", {}).get(key, {}))
+        if key in touches:
+            drink["touch"] = touches[key]
         cut = cuts.get(drink["recipe"]["id"])
         if cut and cut["recipe"] in recipes and not any(d in seen for d in cut.get("duplicates", [])):
-            drink["cut"] = {**cut, "recipeData": recipes[cut["recipe"]]}
+            drink["cut"] = {**cut, **edit.get("cutCopy", {}).get(key, {}), "recipeData": recipes[cut["recipe"]]}
     return drinks
 
 
@@ -236,11 +246,25 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
     for index, drink in enumerate(drinks):
         recipe = drink["recipe"]
         meta = " · ".join(part for part in [recipe["name"], glass_label(recipe.get("glass"))] if part)
-        tag = '<span class="tag">On screen</span>' if drink.get("signature") else ""
+        signature = drink.get("signature")
+        tag = ""
+        if signature:
+            label = "On screen" if signature.get("onScreen") else "From the book"
+            tag = f'<span class="tag">{label}</span>'
+        tag += bonus_labels(drink)
         garnish = f'<p class="garnish"><strong>Garnish:</strong> {e(recipe["garnish"])}</p>' if recipe.get("garnish") else ""
-        touch = next((t for t in answer.get("touches", []) if t["recipe"] == recipe["id"]), None)
-        tip = (f'<p class="garnish"><strong>{e(touch["title"])}</strong> '
-               f'{e(touch["reason"])} {e(touch["how"])}</p>') if touch else ""
+        touch = drink.get("touch")
+        tip = ""
+        if touch:
+            extra = touch.get("extra")
+            item = f'<p>Extra ingredient · {e(extra["amount"])} {e(extra["name"].lower())}</p>' if extra else ""
+            tip = f"""<div class="cut">
+          <p class="eyebrow">Optional touch</p>
+          <h4>{e(touch['title'])}</h4>{item}
+          <p>{e(touch['reason'])}</p>
+          <p>{e(touch['how'])}</p>
+        </div>"""
+        before = tip if touch and touch.get("before") else ""
         cut = ""
         if "cut" in drink:
             c = drink["cut"]
@@ -251,14 +275,14 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
           <p>{e(c['note'])} {e(c['how'])}</p>
           {recipe_block(c['recipeData'], categories)}
         </div>"""
-        extras = ("        " + garnish + tip).rstrip()
+        extras = ("        " + garnish + ("" if before else tip)).rstrip()
         cards.append(f"""      <details class="drink"{' open' if index == 0 else ''}>
         <summary>
           <span class="num">{index + 1:02d}</span>
           <span class="title"><span class="name">{e(drink['name'])}</span>{tag}<span class="meta">{e(meta)}</span>
           <span class="blurb">{e(drink['blurb'])}</span></span>
         </summary>
-        {recipe_block(recipe, categories)}
+        {before}{recipe_block(recipe, categories)}
 {extras}{cut}
       </details>""")
 
@@ -296,13 +320,22 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
     return page(title, description, f"{BASE}/pairings/{film['slug']}/", body, json_ld)
 
 
+def bonus_labels(drink):
+    labels = []
+    if "touch" in drink:
+        labels.append("Optional · " + drink["touch"]["title"])
+    if "cut" in drink:
+        labels.append("Director’s Cut · " + drink["cut"]["name"])
+    return "".join(f'<span class="bonus">{e(label)}</span>' for label in labels)
+
+
 def film_card(film, drink, show_blurb=False):
     blurb = f'<span class="card-blurb">{e(drink["blurb"])}</span>' if show_blurb else ""
     return f"""      <a class="card" href="{BASE}/pairings/{film['slug']}/">
         <span class="card-film">{e(film['title'])} <span class="year">{film['year']}</span></span>
         <span class="card-drink">{e(drink['name'])}</span>
         <span class="card-recipe">{e(drink['recipe']['name'])}</span>
-        {blurb}
+        {blurb}{bonus_labels(drink)}
       </a>"""
 
 
@@ -406,17 +439,13 @@ def main():
         film.setdefault("slug", slugify(film["title"]))
     films_by_id = {f["id"]: f for f in films}
 
+    edits = json.loads((DATA / "holiday-edit.json").read_text())
     answers = load_answers(films, catalog["version"], args.refresh)
     picks_by_film = {}
     for film in films:
         if film["id"] in answers:
-            drinks = lineup(answers[film["id"]], recipes)
+            drinks = lineup(answers[film["id"]], recipes, edits.get(film["id"], {}))
             if drinks:
-                # Open the editorial selection first on its recipe page.
-                if featured := film.get("featuredRecipe"):
-                    if not any(d["recipe"]["id"] == featured for d in drinks):
-                        raise ValueError(f"{film['title']} is missing {featured}")
-                    drinks.sort(key=lambda d: d["recipe"]["id"] != featured)
                 picks_by_film[film["id"]] = drinks
 
     paths = [f"{BASE}/", f"{BASE}/support/", f"{BASE}/press-kit/"]

@@ -109,6 +109,7 @@ h1 .year, .card .year { color: var(--cyan); font-weight: 600; font-size: .5em; l
 .card .year { color: var(--stamp); font-size: .9em; vertical-align: baseline; }
 .card-drink { margin-top: 6px; font-size: 1.25rem; font-weight: 780; letter-spacing: -.02em; line-height: 1.2; }
 .card-recipe { color: var(--stamp); font-weight: 650; font-size: .88rem; }
+.bonus { display: block; margin-top: 8px; font-size: .83rem; line-height: 1.35; font-weight: 720; color: var(--stamp); }
 .card-blurb { margin-top: 8px; color: #3b3830; font-size: .9rem; }
 
 footer { display: flex; justify-content: space-between; gap: 24px; padding: 28px 0 40px; color: var(--night-muted); font-size: .8rem; }

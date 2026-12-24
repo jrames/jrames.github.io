@@ -81,7 +81,17 @@
   {
    "recipe": "black-manhattan",
    "touch": "peel-rose",
-   "reason": "Ellis picked books with flowers in their titles. This one you can skip reading."
+   "reason": "Ellis picked books with flowers in their titles. This one you can skip reading.",
+   "match": "related",
+   "row": "with an orange peel rose",
+   "extra": {
+    "amount": "1",
+    "name": "Orange, for the peel"
+   },
+   "how": "Cut one long strip with a vegetable peeler, roll it up tightly without squeezing it over the drink, and hold it with a cocktail pick. If it breaks, use it as a twist.",
+   "id": "peel-rose",
+   "title": "Orange peel rose",
+   "before": false
   }
  ]
 }
