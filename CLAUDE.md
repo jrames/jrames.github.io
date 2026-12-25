@@ -137,3 +137,18 @@ Screenshots in `wallet-ready/assets/screenshots/` are real simulator captures (i
 WebP) with made-up data: no real bank names, and 555-01xx phone numbers. To retake them, put a
 `PersistedState` JSON at `tmp/WalletReadyUITests-<id>.json` in the app's data container and launch with
 `SIMCTL_CHILD_WALLET_READY_UI_TEST_STATE_ID=<id>`.
+
+### Agent moving kits
+
+`_tools/agent_kit.py brand.json [--previews]` builds one agent's branded PDFs and web page from
+the same sheets as `box_tracker_printables.py`. `_workers/agent-admin/` is a private admin site
+that runs those same Python files in the browser (Pyodide), saves drafts to R2, and publishes to
+`movingboxtracker.com/agents/<slug>/`, which the `movingboxtracker` Worker serves from R2 before
+falling back to GitHub Pages. Never commit an agent's files here before they approve them.
+
+- Local: `npm run dev` in `_workers/agent-admin` (port 8788, no login, local storage only).
+- Tests: `npm test` in each Worker folder.
+- Redeploy the admin after changing anything in `_tools/` it copies (`scripts/copy-generator.js`).
+- The admin refuses every request until `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are set.
+- Print standard: 12 pt body, nothing under 8.5 pt, text 7:1 contrast, writing lines 3:1.
+- Web text standard: sentences 16-17 px, nothing under 15 px, gray and brown text 6.5:1 or better.

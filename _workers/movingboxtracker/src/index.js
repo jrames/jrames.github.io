@@ -49,6 +49,9 @@ export default {
       });
     }
 
+    const kit = await agentKit(request, env, url);
+    if (kit) return kit;
+
     const upstream = new URL(ORIGIN_PREFIX + url.pathname + url.search, ORIGIN);
     const response = await fetch(upstream.toString(), {
       method: request.method,
@@ -71,6 +74,32 @@ export default {
     return new Response(response.body, { status: response.status, headers });
   },
 };
+
+const KIT_PATH = /^\/agents\/([a-z0-9-]+)(?:\/([a-z0-9-]+\.(?:html|pdf|jpg|png))?)?$/;
+
+/** Agent pages published from the admin site live in R2. Anything not there, including the
+ *  pages committed to the repo, falls through to GitHub Pages. */
+async function agentKit(request, env, url) {
+  const [, slug, file] = url.pathname.match(KIT_PATH) ?? [];
+  if (!slug) return null;
+  const object = await env.KITS.get(`live/${slug}/${file ?? "index.html"}`, { onlyIf: request.headers });
+  if (!object) return null;
+  if (!file && !url.pathname.endsWith("/")) {
+    await object.body?.cancel();
+    return Response.redirect(`${url.origin}/agents/${slug}/${url.search}`, 301);
+  }
+  const headers = new Headers({
+    "Cache-Control": "public, max-age=300",
+    ETag: object.httpEtag,
+    "X-Content-Type-Options": "nosniff",
+    // One agent's page for their own clients, not a search result.
+    "X-Robots-Tag": "noindex",
+  });
+  object.writeHttpMetadata(headers);
+  // R2 leaves out the body when the visitor's copy is still current.
+  if (!object.body) return new Response(null, { status: 304, headers });
+  return new Response(request.method === "HEAD" ? null : object.body, { headers });
+}
 
 // Range is required for Safari to play the demo video; the conditional headers keep
 // revalidation cheap.

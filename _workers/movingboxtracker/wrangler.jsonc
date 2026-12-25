@@ -16,5 +16,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "movingboxtracker-signups", "database_id": "74d295e2-34bf-4c73-9afd-f52bc84598a0" }
   ],
+  // Published agent kits, written by ../agent-admin. Only the live/ prefix is ever served.
+  "r2_buckets": [{ "binding": "KITS", "bucket_name": "movingboxtracker-agent-kits" }],
   "observability": { "enabled": true }
 }

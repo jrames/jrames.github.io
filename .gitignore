@@ -6,3 +6,5 @@ vendor
 .DS_Store
 node_modules
 .wrangler
+_workers/agent-admin/public/generator
+_workers/.agent-kits-local

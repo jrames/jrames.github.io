@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Private admin site for agent moving kits. It writes drafts and published kits to R2;
+  // the public site Worker (../movingboxtracker) serves only the published ones.
+  "name": "movingboxtracker-agent-admin",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "admin.movingboxtracker.com", "custom_domain": true }],
+  "build": { "command": "npm run generator", "watch_dir": "../../_tools" },
+  // Every request goes through the Worker first, so static files are behind the login too.
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+  "r2_buckets": [{ "binding": "KITS", "bucket_name": "movingboxtracker-agent-kits" }],
+  // Cloudflare Access application for admin.movingboxtracker.com. Until both are filled in,
+  // the Worker refuses every request.
+  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" },
+  "observability": { "enabled": true }
+}

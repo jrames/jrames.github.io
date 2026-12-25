@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Moving Kits</title>
+  <link rel="icon" href="generator/app-icon.png" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="top">
+    <img src="generator/app-icon.png" alt="" width="34" height="34" />
+    <strong>Moving Kits</strong>
+    <button type="button" id="new-kit" class="quiet">New kit</button>
+  </header>
+
+  <main>
+    <form id="form" novalidate>
+      <h1 id="form-title">Create an agent's moving kit</h1>
+      <p class="intro">Enter the agent's details to make a branded web page and printable sheets.</p>
+
+      <fieldset>
+        <legend>Agent</legend>
+        <label>Name <input name="name" autocomplete="off" required /></label>
+        <label>Title <span class="optional">optional</span><input name="title" autocomplete="off" placeholder="Broker Associate" /></label>
+        <label>Brokerage <input name="brokerage" autocomplete="off" required /></label>
+        <label>City <span class="optional">optional</span><input name="city" autocomplete="off" placeholder="San Antonio, Texas" /></label>
+        <label>Cell phone <span class="optional">optional</span><input name="cell" type="tel" autocomplete="off" /></label>
+        <label>Office phone <span class="optional">optional</span><input name="office" type="tel" autocomplete="off" /></label>
+        <label class="wide">Website <span class="optional">optional</span><input name="website" inputmode="url" autocomplete="off" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Photo and logo</legend>
+        <div class="image-field" data-image="headshot">
+          <div class="thumb"><span>Photo</span></div>
+          <div>
+            <label class="file">Agent photo <input type="file" accept="image/*" /></label>
+            <div class="link-row"><input type="text" inputmode="url" aria-label="Agent photo link" placeholder="or paste an image link" /><button type="button" class="quiet use-link">Use link</button></div>
+            <p class="message" role="status"></p>
+          </div>
+        </div>
+        <div class="image-field" data-image="logo">
+          <div class="thumb"><span>Logo</span></div>
+          <div>
+            <label class="file">Brokerage logo <input type="file" accept="image/*,.svg" /></label>
+            <div class="link-row"><input type="text" inputmode="url" aria-label="Brokerage logo link" placeholder="or paste an image link" /><button type="button" class="quiet use-link">Use link</button></div>
+            <p class="message" role="status"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="stack">
+        <legend>Banner color</legend>
+        <div class="bands" role="radiogroup" aria-label="Banner color">
+          <label><input type="radio" name="band" value="white" /><i style="background:#fff"></i>White</label>
+          <label><input type="radio" name="band" value="black" checked /><i style="background:#1f2328"></i>Black</label>
+          <label><input type="radio" name="band" value="brown" /><i style="background:#6f3f10"></i>Brown</label>
+        </div>
+        <div id="banner" class="banner" aria-hidden="true"></div>
+        <p id="band-note" class="message" role="status"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Page</legend>
+        <label class="wide">Page address
+          <span class="address"><span>movingboxtracker.com/agents/</span><input name="slug" autocomplete="off" spellcheck="false" /></span>
+        </label>
+        <label class="wide">MLS or program <span class="optional">optional</span><input name="program" autocomplete="off" />
+          <span class="hint">Groups App Store downloads and sales from this program's kits together.</span></label>
+      </fieldset>
+
+      <div class="submit">
+        <button type="submit" id="create" disabled>Create draft</button>
+        <p id="status" role="status">Getting the generator ready…</p>
+      </div>
+    </form>
+
+    <section id="result" hidden aria-live="polite">
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p id="result-state"></p>
+      <div id="live-row" class="live" hidden><a id="live-link" target="_blank" rel="noopener"></a><button type="button" class="quiet" id="copy">Copy link</button></div>
+      <div id="publish-box" class="publish">
+        <label><input type="checkbox" id="approved" /> The agent approved this page and the use of their photo and logo.</label>
+        <button type="button" id="publish" disabled>Publish</button>
+      </div>
+      <p id="dirty-note" class="message bad" hidden>You've changed the form. Choose Update draft to include those changes.</p>
+      <iframe id="preview" title="Page preview"></iframe>
+      <div class="row"><a id="open-preview" target="_blank" rel="noopener">Open preview in a new tab</a></div>
+      <h3>Sheets</h3>
+      <div id="sheets" class="sheets"></div>
+    </section>
+
+    <section id="list-section">
+      <h2>Kits</h2>
+      <ul id="kits" class="kits"></ul>
+    </section>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

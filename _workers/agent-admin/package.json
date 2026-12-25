@@ -1,0 +1,14 @@
+{
+  "name": "movingboxtracker-agent-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generator": "node scripts/copy-generator.js",
+    "dev": "wrangler dev --port 8788 --var LOCAL_DEV:1 --persist-to ../.agent-kits-local",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.146.0"
+  }
+}
