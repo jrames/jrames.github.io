@@ -96,3 +96,54 @@ footer a { margin-left: 16px; color: var(--muted); }
   footer { flex-direction: column; }
   footer a { margin: 0 16px 0 0; }
 }
+
+/* Home page */
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 24px; }
+
+.home .wrap { width: min(1040px, calc(100% - 40px)); }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.top nav { display: flex; gap: 22px; padding-bottom: 9px; font-size: .95rem; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--ink); }
+
+.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding: 64px 0 72px; }
+.home h1, .home h2 { font-family: "New York", ui-serif, Georgia, serif; font-weight: 600; letter-spacing: -.02em; }
+.home h1 { font-size: clamp(2.4rem, 5.4vw, 3.8rem); line-height: 1.08; }
+.home h2 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.15; }
+.lede { max-width: 32em; margin: 22px 0 0; color: var(--muted); font-size: 1.15rem; }
+.soon {
+  display: inline-block;
+  margin: 28px 0 0;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: .95rem;
+}
+
+.shot { display: block; width: 100%; height: auto; border: 7px solid #1c2222; border-radius: 40px; background: #fff; box-shadow: 0 28px 60px -30px rgba(10, 40, 40, .5); }
+.hero .shot { max-width: 290px; margin: 0 auto; }
+
+.home section { padding: 56px 0; border-top: 1px solid var(--line); }
+.intro { max-width: 38em; margin: 14px 0 0; color: var(--muted); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 36px 0 0; padding: 0; list-style: none; }
+.steps .shot { max-width: 260px; margin: 0 auto 22px; }
+.home h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.steps p, .facts p { margin: 0; color: var(--muted); }
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 40px; margin-top: 32px; }
+
+.faq { margin-top: 24px; }
+.faq details { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; font-weight: 650; }
+.faq p { max-width: 42em; margin: 10px 0 0; color: var(--muted); }
+.contact { margin: 28px 0 0; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; padding: 44px 0 56px; }
+  .steps, .facts { grid-template-columns: 1fr; }
+  .steps { gap: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
