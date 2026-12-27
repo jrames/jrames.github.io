@@ -7,7 +7,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-09-30",
   "workers_dev": false,
-  "triggers": { "crons": ["17 * * * *"] },
+  "triggers": { "crons": ["17 9 * * *"] },
   "routes": [
     { "pattern": "movingboxtracker.com", "custom_domain": true },
     { "pattern": "www.movingboxtracker.com", "custom_domain": true }

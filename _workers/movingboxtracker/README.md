@@ -12,7 +12,7 @@ From `_workers/movingboxtracker/`:
 
 [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/) · [IndexNow protocol](https://www.indexnow.org/documentation)
 
-The cron runs at minute 17 of every hour (UTC). The first configured run submits the currently published, indexable URLs in the Box Tracker sitemap. Future runs submit new entries or URLs whose `lastmod` changed. When publishing an update, update that URL's `lastmod` in `box-tracker/sitemap.xml` in the same commit. Use a timestamp with timezone when publishing more than one update on the same date. An entry with no `lastmod` is eligible when it first appears.
+The cron runs daily at 09:17 UTC (03:17 CST or 04:17 CDT). The first configured run submits the currently published, indexable URLs in the Box Tracker sitemap. Future runs submit new entries or URLs whose `lastmod` changed. When publishing an update, update that URL's `lastmod` in `box-tracker/sitemap.xml` in the same commit. Use a timestamp with timezone when publishing more than one update on the same date. An entry with no `lastmod` is eligible when it first appears.
 
 The Worker reads the published sitemap and confirms HTTP 200 and the expected content type at the GitHub Pages origin. Eligible URLs are canonical HTTPS homepage and top-level pages, plus public PDFs under `/printables/`. QR routes, branded agent routes, redirects, pages with a different canonical URL, and pages marked `noindex` are excluded. The only public IndexNow route serves the ownership file. Accepted URL versions are recorded in D1, so later runs skip them. Rejected requests and URLs that cannot yet be verified remain eligible for a later run. Removed URLs are outside this workflow's scope.
 
