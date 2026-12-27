@@ -207,7 +207,7 @@ FAQ = [
     ]),
     ("Requirements", [
         ("Which devices does Reel Drinks run on?",
-         "iPhone, with iOS 26.2 or later."),
+         "iPhone, with iOS 18 or later."),
         ("Who is Reel Drinks for?",
          "Adults of legal drinking age. Reel Drinks shows recipes only; it doesn't sell or deliver alcohol. "
          "Please drink responsibly."),
@@ -278,7 +278,7 @@ def press_body(site):
         <dt>App name</dt><dd>Reel Drinks</dd>
         <dt>App Store title</dt><dd>{e(APP_STORE_TITLE)}</dd>
         <dt>Tagline</dt><dd>{e(TAGLINE)}</dd>
-        <dt>Platform</dt><dd>iPhone, iOS 26.2 or later</dd>
+        <dt>Platform</dt><dd>iPhone, iOS 18 or later</dd>
         <dt>Release</dt><dd><span class="pending">Launch date to come</span>; public beta on TestFlight now</dd>
         <dt>App Store</dt><dd>{store}</dd>
         <dt>Developer</dt><dd>Jeff Rames, independent</dd>
