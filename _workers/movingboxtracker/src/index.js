@@ -1,5 +1,6 @@
 import { handleAndroidSignup } from "./android-signup.js";
 import { indexNowKeyResponse, notifyIndexNow } from "./indexnow.js";
+import { notFoundPage } from "./not-found.js";
 
 const CANONICAL_HOST = "movingboxtracker.com";
 const ORIGIN = "https://www.jefframes.com";
@@ -63,6 +64,11 @@ export default {
       redirect: "manual",
       cf: { cacheTtl: 300, cacheEverything: true },
     });
+
+    if (response.status === 404) {
+      await response.body?.cancel();
+      return notFoundPage(request, url.pathname);
+    }
 
     // GitHub Pages redirects (e.g. adding a trailing slash) point at its own host; keep
     // visitors on this domain instead.
@@ -146,7 +152,7 @@ const LABEL_PAGE = `<!DOCTYPE html>
   <script>window.goatcounter = { path: function () { return location.host + "/b/" } }</script>
   <script data-goatcounter="https://jefframes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <style>
-    :root { --ink: #161718; --muted: #696b70; --canvas: #f7f6f3; --surface: #fff; --warm-deep: #9a5d20; }
+    :root { --ink: #161718; --muted: #4f5156; --canvas: #f7f6f3; --surface: #fff; --warm-deep: #6f3f10; }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 24px;
@@ -159,12 +165,12 @@ const LABEL_PAGE = `<!DOCTYPE html>
       border-radius: 32px; box-shadow: 0 24px 70px rgba(30, 27, 22, .10);
     }
     .icon { width: 88px; height: 88px; margin: 0 auto 24px; border-radius: 20px; box-shadow: 0 8px 22px rgba(122, 77, 28, .2); }
-    .eyebrow { margin: 0 0 10px; color: var(--warm-deep); font-size: .78rem; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow { margin: 0 0 10px; color: var(--warm-deep); font-size: .94rem; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
     h1 { margin: 0; font-size: 1.9rem; line-height: 1.1; letter-spacing: -.04em; }
     p { margin: 16px 0 0; color: #4f5155; }
     .badge { display: inline-block; margin-top: 28px; }
     .badge img { height: 52px; width: auto; display: block; }
-    .note { margin-top: 24px; color: var(--muted); font-size: .88rem; }
+    .note { margin-top: 24px; color: var(--muted); font-size: 1rem; }
     .note a { color: inherit; }
   </style>
 </head>
