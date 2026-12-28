@@ -99,7 +99,7 @@ cut-over record and rollback are in `../ReelDrinks/docs/marketing-site.md`.
 hand-edit the generated HTML. The home, support/FAQ and press-kit content lives in
 `_tools/reel_drinks_marketing.py`. `privacy/` and `assets/site.css` are hand-written. Films, themed
 lists, the beta link (`betaURL`), the App Store link (`appStoreURL`; empty shows a "coming soon"
-badge beside the beta button), the membership `price`, `supportEmail` and the home/press
+badge beside the beta button), `supportEmail` and the home/press
 `screenshots` (files in `reel-drinks/assets/screenshots/`, or `placeholder` frames) live in
 `_tools/reel-drinks/films.json`. App Store links get `pt=119038783&ct=web-<page>`; GoatCounter clicks
 are `reel-drinks-app-store-<page>-<placement>` and `reel-drinks-beta-<page>-<placement>`. Plan and

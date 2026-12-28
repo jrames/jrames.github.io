@@ -1,12 +1,12 @@
 {
  "format": 1,
  "movieID": "Q105598",
- "catalogVersion": "ed8b37082135",
- "matchingVersion": 1,
+ "catalogVersion": "7bbb6201e59e",
+ "matchingVersion": 2,
  "pickVersion": "4",
  "cutVersion": "2",
  "complete": true,
- "generatedAt": "2026-11-25T22:42:35.400Z",
+ "generatedAt": "2026-12-24T05:25:11.552Z",
  "bar": {
   "threshold": {
    "relative": 0.6,
@@ -34,13 +34,13 @@
  "reasons": [
   "Action: big and bold",
   "Mystery: dark and bitter",
-  "Same era",
-  "Holiday: creamy and spiced"
+  "Holiday: winter warmers",
+  "Same era"
  ],
  "fit": [
   [
    "20th-century",
-   16,
+   24.6,
    [
     0
    ]
@@ -51,6 +51,11 @@
    [
     0
    ]
+  ],
+  [
+   "21st-and-14-century",
+   6.9,
+   []
   ],
   [
    "adonis",
@@ -81,7 +86,7 @@
   ],
   [
    "airmail",
-   8,
+   16.6,
    []
   ],
   [
@@ -100,12 +105,21 @@
   ],
   [
    "alexander",
-   11.7,
-   []
+   20.3,
+   [
+    2
+   ]
+  ],
+  [
+   "amalfi-frappe",
+   8,
+   [
+    0
+   ]
   ],
   [
    "amaretto-sour-jeffrey-morgenthaler",
-   28.6,
+   37.2,
    []
   ],
   [
@@ -130,14 +144,21 @@
   ],
   [
    "amoxicillin",
-   25.7,
+   28.6,
+   [
+    0
+   ]
+  ],
+  [
+   "ancho-problem",
+   16.6,
    [
     0
    ]
   ],
   [
    "andalusian-buck",
-   21.7,
+   24.6,
    [
     0
    ]
@@ -146,6 +167,20 @@
    "angel-face",
    18,
    []
+  ],
+  [
+   "annas-revenge",
+   20,
+   [
+    1
+   ]
+  ],
+  [
+   "apapacho-cafe",
+   1.9,
+   [
+    2
+   ]
   ],
   [
    "apb-melrose-gin-tonic",
@@ -167,8 +202,13 @@
    ]
   ],
   [
+   "apple-toddy",
+   17.7,
+   []
+  ],
+  [
    "apricot-and-coffee-highball",
-   12,
+   20.6,
    []
   ],
   [
@@ -180,7 +220,12 @@
   ],
   [
    "army-navy",
-   8,
+   16.6,
+   []
+  ],
+  [
+   "arrowhead-limited",
+   16,
    []
   ],
   [
@@ -190,31 +235,33 @@
   ],
   [
    "artichoke-hold",
-   12,
+   14.9,
    []
   ],
   [
    "assunta",
-   17.7,
+   20.6,
    [
     0
    ]
   ],
   [
    "aviation",
-   26,
+   38,
    [
     0
    ]
   ],
   [
    "b-52",
-   5.7,
-   []
+   14.3,
+   [
+    2
+   ]
   ],
   [
    "baby-turtle",
-   13.7,
+   16.6,
    []
   ],
   [
@@ -236,12 +283,12 @@
   ],
   [
    "barbacoa",
-   9.7,
+   12.6,
    []
   ],
   [
    "barracuda",
-   8.3,
+   4,
    []
   ],
   [
@@ -260,12 +307,17 @@
   ],
   [
    "bebbo",
-   8,
+   16.6,
+   []
+  ],
+  [
+   "bee-sting",
+   20.6,
    []
   ],
   [
    "bees-knees",
-   18,
+   26.6,
    []
   ],
   [
@@ -313,7 +365,7 @@
   ],
   [
    "bitter-mai-tai",
-   33,
+   41.6,
    []
   ],
   [
@@ -325,7 +377,7 @@
   ],
   [
    "black-russian",
-   18,
+   26.6,
    []
   ],
   [
@@ -352,24 +404,39 @@
   ],
   [
    "bloody-mary",
-   56.7,
+   51,
    [
     0
    ]
   ],
   [
    "bloom-no-5",
-   9.7,
+   12.6,
+   []
+  ],
+  [
+   "blue-blazer",
+   17.7,
+   []
+  ],
+  [
+   "blue-hawaii",
+   10,
    []
   ],
   [
    "bon-soiree",
-   17.7,
+   12,
    []
   ],
   [
    "boothby",
    19.6,
+   []
+  ],
+  [
+   "boozy-shakerato",
+   8.6,
    []
   ],
   [
@@ -396,8 +463,10 @@
   ],
   [
    "bourbon-lift",
-   5.3,
-   []
+   13.9,
+   [
+    2
+   ]
   ],
   [
    "bourbon-renewal",
@@ -420,13 +489,17 @@
   ],
   [
    "bramble",
-   10,
-   []
+   20,
+   [
+    3
+   ]
   ],
   [
    "brandy-alexander",
-   7.7,
-   []
+   16.3,
+   [
+    2
+   ]
   ],
   [
    "brandy-and-ginger-ale",
@@ -440,10 +513,15 @@
   ],
   [
    "brandy-crusta",
-   34,
+   46,
    [
     0
    ]
+  ],
+  [
+   "brandy-flip",
+   9.7,
+   []
   ],
   [
    "brandy-rickey",
@@ -453,8 +531,20 @@
    ]
   ],
   [
+   "breakfast-martini",
+   16,
+   [
+    0
+   ]
+  ],
+  [
+   "bronx",
+   30,
+   []
+  ],
+  [
    "bywater",
-   36,
+   38.9,
    [
     1,
     0
@@ -462,12 +552,12 @@
   ],
   [
    "cafe-ireland",
-   8,
+   16.6,
    []
   ],
   [
    "cafe-martini",
-   8,
+   16.6,
    []
   ],
   [
@@ -492,17 +582,22 @@
   ],
   [
    "canchanchara",
-   18,
+   26.6,
    []
   ],
   [
    "cane-tables-royal-hawaiian",
-   2.3,
+   10.9,
    []
   ],
   [
    "cape-codder",
    51,
+   []
+  ],
+  [
+   "carajillo",
+   0.6,
    []
   ],
   [
@@ -512,7 +607,7 @@
   ],
   [
    "caribbean-ember",
-   12,
+   14.9,
    [
     0
    ]
@@ -545,13 +640,30 @@
    []
   ],
   [
+   "champagne-cup",
+   12,
+   [
+    0
+   ]
+  ],
+  [
+   "champagne-julep",
+   4,
+   []
+  ],
+  [
    "chauncey",
    16,
    []
   ],
   [
+   "chicago",
+   8,
+   []
+  ],
+  [
    "chocolate-martica",
-   16,
+   24.6,
    []
   ],
   [
@@ -561,12 +673,12 @@
   ],
   [
    "ciderhouse-mule",
-   13.7,
+   16.6,
    []
   ],
   [
    "clover-club",
-   18,
+   30,
    []
   ],
   [
@@ -590,8 +702,10 @@
   ],
   [
    "cosmopolitan",
-   43,
-   []
+   65,
+   [
+    3
+   ]
   ],
   [
    "crimson-spritz",
@@ -631,22 +745,27 @@
   ],
   [
    "dark-rum-mule",
-   31.7,
+   34.6,
    [
     0
    ]
   ],
   [
    "day-o-fashioned",
-   13.9,
+   22.5,
    []
   ],
   [
    "dead-sea-mule",
-   9.7,
+   12.6,
    [
     0
    ]
+  ],
+  [
+   "death-flip",
+   9.7,
+   []
   ],
   [
    "death-in-the-afternoon",
@@ -659,8 +778,15 @@
    []
   ],
   [
+   "diki-diki",
+   19.6,
+   [
+    0
+   ]
+  ],
+  [
    "dirty-martini",
-   20,
+   11.4,
    []
   ],
   [
@@ -670,7 +796,7 @@
   ],
   [
    "dons-mai-tai",
-   8,
+   5.1,
    []
   ],
   [
@@ -721,7 +847,7 @@
   ],
   [
    "el-diablo",
-   27.7,
+   30.6,
    [
     0
    ]
@@ -773,14 +899,19 @@
   ],
   [
    "espresso-martini",
-   25,
+   33.6,
    [
-    2
+    3
    ]
   ],
   [
    "fancy-free",
    11.6,
+   []
+  ],
+  [
+   "femme-fatale",
+   2.9,
    []
   ],
   [
@@ -803,18 +934,30 @@
    ]
   ],
   [
+   "flannel-shirt",
+   20,
+   [
+    1
+   ]
+  ],
+  [
+   "for-mezcalicus-sake",
+   16,
+   []
+  ],
+  [
    "french-75",
    18,
    []
   ],
   [
    "french-connection",
-   10,
+   18.6,
    []
   ],
   [
    "french-martini",
-   16.3,
+   28.3,
    [
     0
    ]
@@ -846,6 +989,13 @@
    ]
   ],
   [
+   "gaz-regans-negroni",
+   20,
+   [
+    1
+   ]
+  ],
+  [
    "gentlemans-exchange",
    23.6,
    [
@@ -853,8 +1003,20 @@
    ]
   ],
   [
+   "getaway-car",
+   6.9,
+   [
+    0
+   ]
+  ],
+  [
+   "ghost-coast",
+   2.9,
+   []
+  ],
+  [
    "gibson",
-   20,
+   32,
    []
   ],
   [
@@ -907,31 +1069,38 @@
   ],
   [
    "gin-rickey",
-   12,
+   24,
    [
     0
    ]
   ],
   [
    "gin-gin-mule",
-   9.7,
+   12.6,
    [
     0
    ]
   ],
   [
-   "godfather",
-   8,
+   "giving-basil",
+   12.6,
    []
   ],
   [
+   "godfather",
+   26.6,
+   [
+    3
+   ]
+  ],
+  [
    "gold-rush",
-   3.6,
+   12.2,
    []
   ],
   [
    "golden-dream",
-   14,
+   26,
    []
   ],
   [
@@ -943,13 +1112,23 @@
   ],
   [
    "grand-armys-amaretto-sour",
-   25,
+   33.6,
    []
   ],
   [
+   "grapefruit-reviver",
+   31.6,
+   [
+    0,
+    1
+   ]
+  ],
+  [
    "grasshopper",
-   3.7,
-   []
+   24.3,
+   [
+    2
+   ]
   ],
   [
    "green-eyes",
@@ -988,10 +1167,22 @@
   ],
   [
    "happy-bastard",
-   17.7,
+   20.6,
    [
     0
    ]
+  ],
+  [
+   "hard-sell",
+   20,
+   [
+    1
+   ]
+  ],
+  [
+   "harrys-pick-me-up",
+   8,
+   []
   ],
   [
    "harvard",
@@ -1000,10 +1191,15 @@
   ],
   [
    "harvey-wallbanger",
-   16,
+   28,
    [
     0
    ]
+  ],
+  [
+   "haymaker",
+   4.2,
+   []
   ],
   [
    "heart-of-stone",
@@ -1023,13 +1219,8 @@
    []
   ],
   [
-   "highland-diver",
-   1.7,
-   []
-  ],
-  [
    "honeyed-coffee-gin-tonic",
-   12,
+   20.6,
    []
   ],
   [
@@ -1051,27 +1242,43 @@
   ],
   [
    "hot-brandy-sling",
-   30.6,
+   27.7,
    []
   ],
   [
    "hot-buttered-rum",
    22.3,
    [
-    3
+    2
+   ]
+  ],
+  [
+   "hot-egg-nogg",
+   15.4,
+   [
+    2
+   ]
+  ],
+  [
+   "hot-milk-punch",
+   15.4,
+   [
+    2
    ]
   ],
   [
    "hot-oaxacan-penicillin",
    22.3,
    [
-    3
+    2
    ]
   ],
   [
    "hot-toddy",
-   22.6,
-   []
+   28.3,
+   [
+    2
+   ]
   ],
   [
    "house-of-gucci-mane",
@@ -1081,18 +1288,23 @@
    ]
   ],
   [
-   "im-on-fire",
-   4,
+   "hurricane",
+   6,
    [
     0
    ]
   ],
   [
    "illegal",
-   14,
+   16.9,
    [
     0
    ]
+  ],
+  [
+   "imperial",
+   16,
+   []
   ],
   [
    "insanely-good-gin-tonic",
@@ -1104,16 +1316,16 @@
   ],
   [
    "irish-coffee",
-   16.3,
+   22,
    [
-    3
+    2
    ]
   ],
   [
    "irish-coffee-2",
-   6.3,
+   12,
    [
-    3
+    2
    ]
   ],
   [
@@ -1123,7 +1335,7 @@
   ],
   [
    "j-tonys-kold-brew-americano",
-   45,
+   53.6,
    [
     0
    ]
@@ -1134,8 +1346,20 @@
    []
   ],
   [
+   "jagerita",
+   12,
+   []
+  ],
+  [
    "jasmine",
    16,
+   [
+    0
+   ]
+  ],
+  [
+   "jimmy-dean",
+   24.2,
    [
     0
    ]
@@ -1165,7 +1389,7 @@
    "kamikaze",
    45,
    [
-    2
+    3
    ]
   ],
   [
@@ -1182,12 +1406,19 @@
   ],
   [
    "keoke-coffee",
-   8.6,
+   14.3,
+   [
+    2
+   ]
+  ],
+  [
+   "keystone-highball",
+   7.6,
    []
   ],
   [
    "kingston-club",
-   2.3,
+   5.1,
    [
     0
    ]
@@ -1203,11 +1434,23 @@
    []
   ],
   [
-   "koffie-van-brunt",
-   6.3,
+   "knickerbocker",
+   28,
    [
-    3
+    0
    ]
+  ],
+  [
+   "koffie-van-brunt",
+   12,
+   [
+    2
+   ]
+  ],
+  [
+   "la-concha",
+   2.3,
+   []
   ],
   [
    "la-rosita",
@@ -1223,7 +1466,19 @@
   ],
   [
    "lemon-drop-martini",
-   26,
+   38,
+   [
+    0
+   ]
+  ],
+  [
+   "lena",
+   6.9,
+   []
+  ],
+  [
+   "limoncello-spritz",
+   4,
    [
     0
    ]
@@ -1236,27 +1491,48 @@
    ]
   ],
   [
+   "locomotive",
+   45,
+   [
+    2
+   ]
+  ],
+  [
+   "london-buck",
+   12,
+   [
+    0
+   ]
+  ],
+  [
+   "lone-ranger",
+   12,
+   [
+    0
+   ]
+  ],
+  [
    "long-island-ice-tea",
-   14,
+   26,
    [
     0
    ]
   ],
   [
    "lust-for-life",
-   2.3,
+   10.9,
    []
   ],
   [
    "mai-tai",
-   30,
+   32.9,
    [
     0
    ]
   ],
   [
    "mamie-taylor",
-   17.7,
+   20.6,
    [
     0
    ]
@@ -1296,7 +1572,7 @@
   ],
   [
    "mary-celeste",
-   8,
+   16.6,
    []
   ],
   [
@@ -1325,14 +1601,14 @@
   ],
   [
    "mezcal-mule",
-   4,
+   6.9,
    [
     0
    ]
   ],
   [
    "mezcal-sour",
-   5.7,
+   8.6,
    []
   ],
   [
@@ -1344,7 +1620,7 @@
   ],
   [
    "midnight-marauder-no-2",
-   19.6,
+   28.2,
    []
   ],
   [
@@ -1363,11 +1639,23 @@
    []
   ],
   [
+   "mississippi-punch",
+   32,
+   [
+    0
+   ]
+  ],
+  [
    "mojito",
    22,
    [
     0
    ]
+  ],
+  [
+   "monks-respite",
+   3.4,
+   []
   ],
   [
    "monkey-gland",
@@ -1383,7 +1671,7 @@
   ],
   [
    "monte-mule-recipe",
-   25.7,
+   28.6,
    [
     1
    ]
@@ -1404,36 +1692,36 @@
   ],
   [
    "moscow-mule",
-   39.7,
+   42.6,
    [
     0
    ]
   ],
   [
    "mosquito",
-   13.7,
+   16.6,
    []
   ],
   [
    "mr-brown",
-   11.6,
+   20.2,
    []
   ],
   [
    "mulled-claret",
    49.3,
    [
-    3
+    2
    ]
   ],
   [
    "naked-and-famous",
-   22,
+   34,
    []
   ],
   [
    "navy-grog",
-   2.3,
+   10.9,
    []
   ],
   [
@@ -1444,6 +1732,16 @@
   [
    "negroski",
    33,
+   []
+  ],
+  [
+   "negus",
+   48.7,
+   []
+  ],
+  [
+   "new-fashioned",
+   8,
    []
   ],
   [
@@ -1458,7 +1756,7 @@
   ],
   [
    "nuclear-daiquiri",
-   20,
+   22.9,
    [
     0
    ]
@@ -1472,7 +1770,7 @@
   ],
   [
    "oaxaca-old-fashioned",
-   22,
+   30,
    []
   ],
   [
@@ -1482,7 +1780,7 @@
   ],
   [
    "ol-poets-smoke",
-   32,
+   40.6,
    [
     0,
     1
@@ -1490,7 +1788,7 @@
   ],
   [
    "old-cuban",
-   18,
+   30,
    []
   ],
   [
@@ -1516,7 +1814,7 @@
    "orange-whip",
    25,
    [
-    2
+    3
    ]
   ],
   [
@@ -1561,7 +1859,7 @@
   ],
   [
    "parisian-dispatch",
-   8,
+   16.6,
    []
   ],
   [
@@ -1573,12 +1871,17 @@
   ],
   [
    "penicillin",
-   15.7,
+   18.6,
    []
   ],
   [
    "pineapple-daiquiri",
    2.3,
+   []
+  ],
+  [
+   "pink-gin",
+   8,
    []
   ],
   [
@@ -1593,7 +1896,7 @@
   ],
   [
    "planters-punch",
-   14,
+   8.3,
    [
     0
    ]
@@ -1614,7 +1917,7 @@
   ],
   [
    "poppas-pride",
-   21.3,
+   24.2,
    [
     0
    ]
@@ -1633,8 +1936,15 @@
    ]
   ],
   [
+   "prince-charles-dont-surf",
+   20.6,
+   [
+    0
+   ]
+  ],
+  [
    "puebla-york",
-   53,
+   61.6,
    [
     1
    ]
@@ -1653,19 +1963,19 @@
   ],
   [
    "queens-park-swizzle",
-   20,
+   14.3,
    [
     0
    ]
   ],
   [
    "quilty",
-   8,
+   16.6,
    []
   ],
   [
    "rabbit-szn",
-   17.7,
+   20.6,
    [
     0
    ]
@@ -1678,13 +1988,20 @@
    ]
   ],
   [
+   "rainy-day-fund",
+   16,
+   [
+    0
+   ]
+  ],
+  [
    "ramos-fizz",
-   19.7,
+   31.7,
    []
   ],
   [
    "ranglum",
-   16,
+   18.9,
    [
     0
    ]
@@ -1701,7 +2018,7 @@
   ],
   [
    "red-morning-light",
-   41,
+   49.6,
    []
   ],
   [
@@ -1717,8 +2034,18 @@
    []
   ],
   [
+   "reno",
+   4,
+   []
+  ],
+  [
    "revolver",
-   19.6,
+   28.2,
+   []
+  ],
+  [
+   "ric-pear-blanc",
+   16.6,
    []
   ],
   [
@@ -1747,6 +2074,13 @@
    []
   ],
   [
+   "rocinante",
+   20,
+   [
+    0
+   ]
+  ],
+  [
    "rome-with-a-view",
    20,
    [
@@ -1767,19 +2101,25 @@
   ],
   [
    "russian-spring-punch",
-   22,
+   32,
    [
-    0
+    0,
+    3
    ]
   ],
   [
    "rusty-nail",
-   22,
+   30.6,
    []
   ],
   [
    "rusty-ringo",
-   15.6,
+   24.2,
+   []
+  ],
+  [
+   "sakura-martini",
+   8,
    []
   ],
   [
@@ -1828,6 +2168,13 @@
    []
   ],
   [
+   "scotch-and-coconut",
+   18.9,
+   [
+    0
+   ]
+  ],
+  [
    "scotch-and-soda",
    14,
    []
@@ -1841,7 +2188,7 @@
   ],
   [
    "scotch-sling",
-   8,
+   16.6,
    [
     0
    ]
@@ -1896,8 +2243,25 @@
    ]
   ],
   [
-   "shirley-temple",
+   "sherry-egg-nogg",
+   13.7,
+   []
+  ],
+  [
+   "sherry-flip",
    1.7,
+   []
+  ],
+  [
+   "shirley-temple",
+   4.6,
+   [
+    0
+   ]
+  ],
+  [
+   "shoot-the-moon",
+   24.6,
    [
     0
    ]
@@ -1918,7 +2282,7 @@
   ],
   [
    "singapore-sling",
-   20.3,
+   16,
    [
     0
    ]
@@ -1927,8 +2291,18 @@
    "smoking-bishop",
    49.3,
    [
-    3
+    2
    ]
+  ],
+  [
+   "snake-bit-sprout",
+   2.3,
+   []
+  ],
+  [
+   "snake-eyes",
+   2.3,
+   []
   ],
   [
    "society-street",
@@ -1943,6 +2317,11 @@
    []
   ],
   [
+   "spaceface-from-young-american",
+   2.9,
+   []
+  ],
+  [
    "spanish-monk",
    12,
    [
@@ -1951,19 +2330,19 @@
   ],
   [
    "spicy-fifty",
-   15.7,
+   18.6,
    []
   ],
   [
    "squeaky-wheel",
-   33,
+   41.6,
    []
   ],
   [
    "st-john-frizells-irish-coffee",
-   6.3,
+   12,
    [
-    3
+    2
    ]
   ],
   [
@@ -1980,7 +2359,7 @@
   ],
   [
    "stinger",
-   26,
+   38,
    []
   ],
   [
@@ -1992,7 +2371,7 @@
   ],
   [
    "suffering-bastard",
-   27.7,
+   24.9,
    [
     0
    ]
@@ -2005,8 +2384,20 @@
    ]
   ],
   [
+   "surfer-on-acid",
+   6,
+   [
+    0
+   ]
+  ],
+  [
    "sweet-vermouth-cocktail",
    43,
+   []
+  ],
+  [
+   "tango-nuevo",
+   8.6,
    []
   ],
   [
@@ -2032,12 +2423,12 @@
    "tequila-slammer",
    33,
    [
-    2
+    3
    ]
   ],
   [
    "tequila-sunrise",
-   14,
+   26,
    [
     0
    ]
@@ -2062,7 +2453,7 @@
   ],
   [
    "the-coffee-house",
-   15.6,
+   24.2,
    [
     0
    ]
@@ -2081,15 +2472,17 @@
   ],
   [
    "the-doctors-orders",
-   6.3,
+   14.9,
    [
     0
    ]
   ],
   [
    "the-flatliner",
-   5.7,
-   []
+   14.3,
+   [
+    2
+   ]
   ],
   [
    "the-greenpoint",
@@ -2111,6 +2504,11 @@
    []
   ],
   [
+   "the-old-man-and-the-sea",
+   2.3,
+   []
+  ],
+  [
    "the-perfect-bqe",
    23.6,
    [
@@ -2124,7 +2522,7 @@
   ],
   [
    "the-turnbuckle",
-   6.3,
+   9.1,
    []
   ],
   [
@@ -2133,7 +2531,19 @@
    []
   ],
   [
+   "thief-of-hearts",
+   16,
+   []
+  ],
+  [
    "three-dots-and-a-dash",
+   5.1,
+   [
+    0
+   ]
+  ],
+  [
+   "three-of-a-kind",
    8,
    [
     0
@@ -2151,10 +2561,15 @@
   ],
   [
    "tia-mia",
-   16,
+   24.6,
    [
     0
    ]
+  ],
+  [
+   "tigers-claw",
+   2.9,
+   []
   ],
   [
    "tipperary",
@@ -2172,7 +2587,7 @@
    "tom-and-jerry",
    42,
    [
-    3
+    2
    ]
   ],
   [
@@ -2194,7 +2609,7 @@
   ],
   [
    "trinidad-sour",
-   21.6,
+   30.2,
    []
   ],
   [
@@ -2211,7 +2626,7 @@
   ],
   [
    "tuxedo",
-   26,
+   38,
    []
   ],
   [
@@ -2222,10 +2637,15 @@
    ]
   ],
   [
+   "valencia-no-2",
+   8,
+   []
+  ],
+  [
    "verte-chaud",
-   10.3,
+   16,
    [
-    3
+    2
    ]
   ],
   [
@@ -2263,6 +2683,13 @@
    ]
   ],
   [
+   "whiskey-business",
+   20.2,
+   [
+    0
+   ]
+  ],
+  [
    "whiskey-smash",
    11.6,
    []
@@ -2285,6 +2712,13 @@
    ]
   ],
   [
+   "white-mezcal-negroni",
+   20,
+   [
+    1
+   ]
+  ],
+  [
    "white-negroni",
    12,
    [
@@ -2300,7 +2734,14 @@
   ],
   [
    "white-russian",
-   19.7,
+   28.3,
+   [
+    2
+   ]
+  ],
+  [
+   "white-russian-gus-sip-and-dip",
+   0.6,
    []
   ],
   [
@@ -2310,7 +2751,7 @@
   ],
   [
    "wildest-redhead",
-   5.7,
+   8.6,
    []
   ],
   [
@@ -2321,6 +2762,11 @@
   [
    "wisconsin-old-fashioned",
    33,
+   []
+  ],
+  [
+   "yankee-flip",
+   9.7,
    []
   ],
   [
@@ -2336,8 +2782,15 @@
    ]
   ],
   [
+   "yuzu-negroni",
+   20,
+   [
+    1
+   ]
+  ],
+  [
    "zombie",
-   12.3,
+   21.4,
    []
   ]
  ],
@@ -2355,8 +2808,8 @@
   },
   {
    "id": "manhattan",
-   "name": "Barefoot New York Cop",
-   "blurb": "Rye and sweet vermouth for a New York cop making fists with his toes in an executive washroom."
+   "name": "Hans Has a Plan",
+   "blurb": "Rye in a very good suit. He admires yours too, and he'd like everybody up on the roof."
   },
   {
    "id": "boulevardier",
@@ -2435,6 +2888,21 @@
    "name": "Green Exit",
    "note": "Its green color and sharp botanicals match the cold holiday palette.",
    "how": "White bitter, blanc vermouth and green liqueurs turn the Negroni green."
+  }
+ ],
+ "touches": [
+  {
+   "recipe": "manhattan",
+   "id": "flamed-peel",
+   "title": "Flamed orange peel",
+   "row": "with a flamed orange peel",
+   "how": "Hold a lit match a few inches above the glass and squeeze a coin of orange peel through the flame, skin side toward it. Keep hair, sleeves and bottles away, and never light the drink.",
+   "before": false,
+   "extra": {
+    "amount": "1",
+    "name": "Orange, for the peel"
+   },
+   "reason": "Hans has plans for the roof of Nakatomi Plaza, and they involve a very large explosion."
   }
  ]
 }

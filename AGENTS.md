@@ -73,7 +73,9 @@ SEO pages, each with a free download, an app promo, and the shared "More free mo
 links: `printable-moving-labels/`, `moving-inventory-list/`, `how-to-label-moving-boxes/`,
 `moving-checklist/`, `pcs-move-inventory/`, and `moving-box-organizing-guide/`. The guide pages share
 `box-tracker/assets/css/guide.css`. A new page needs a `sitemap.xml` entry, a card in the home
-page's `#guides` section, and a link in every other page's related-guides list.
+page's `#guides` section, and a link in every other page's related-guides list. Update each changed
+page's sitemap `lastmod` so the publishing check can notify IndexNow. See the [Worker indexing
+runbook](_workers/movingboxtracker/README.md) for deployment and Bing setup.
 
 App Store links carry `pt=119038783` (the ASC provider token) and a per-page campaign:
 `ct=web-home`, `web-printable`, `web-inventory-list`, `web-label-guide`, `web-checklist`,

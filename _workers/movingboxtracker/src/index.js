@@ -1,4 +1,5 @@
 import { handleAndroidSignup } from "./android-signup.js";
+import { indexNowKeyResponse, notifyIndexNow } from "./indexnow.js";
 
 const CANONICAL_HOST = "movingboxtracker.com";
 const ORIGIN = "https://www.jefframes.com";
@@ -30,6 +31,9 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
     }
+
+    const keyResponse = indexNowKeyResponse(url.pathname, request.method, env.INDEXNOW_KEY);
+    if (keyResponse) return keyResponse;
 
     if (AASA_PATHS.has(url.pathname)) {
       // Apple's CDN requires a direct 200 with a JSON content type and no redirects.
@@ -72,6 +76,10 @@ export default {
       headers.delete(name);
     }
     return new Response(response.body, { status: response.status, headers });
+  },
+
+  async scheduled(_controller, env) {
+    await notifyIndexNow(env, { host: CANONICAL_HOST, origin: ORIGIN, prefix: ORIGIN_PREFIX });
   },
 };
 

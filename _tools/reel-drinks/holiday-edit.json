@@ -1,0 +1,243 @@
+{
+  "Q949879": {
+    "promote": [
+      "tom-and-jerry",
+      "moscow-mule",
+      "mojito",
+      "mulled-claret"
+    ],
+    "copy": {
+      "tom-and-jerry": {
+        "name": "Syrup on Spaghetti",
+        "blurb": "Buddy puts maple syrup on spaghetti. A mug of hot rum, brandy and sweet batter is almost restrained by comparison."
+      }
+    }
+  },
+  "Q556933": {
+    "promote": [
+      "manhattan",
+      "whiskey-sour",
+      "white-russian",
+      "tom-and-jerry",
+      "mulled-claret"
+    ]
+  },
+  "Q251801": {
+    "promote": [
+      "mojito"
+    ],
+    "copy": {
+      "mojito": {
+        "name": "A Grinch-Green Snowdrift",
+        "blurb": "Pile the ice high and crown it with mint. Somewhere under that green mountain is a sleigh full of stolen Christmas presents."
+      }
+    }
+  },
+  "Q105031": {
+    "promote": [
+      "egg-nog",
+      "manhattan",
+      "whiskey-sour"
+    ],
+    "copy": {
+      "egg-nog": {
+        "name": "One Short at Roll Call",
+        "blurb": "Count the cousins, count the suitcases, then count again. The grown-ups get brandy in their nog. Kevin gets the whole house."
+      }
+    }
+  },
+  "Q106009390": {
+    "promote": [
+      "whiskey-sour",
+      "bourbon-collins"
+    ],
+    "copy": {
+      "whiskey-sour": {
+        "name": "Wreath Sale Hustle",
+        "blurb": "How many Christmas wreaths does it take to buy a Nintendo? Jake’s doing the math. The Director’s Cut puts a red wine bow on the prize."
+      }
+    }
+  },
+  "Q1421476": {
+    "promote": [
+      "cape-codder",
+      "mojito",
+      "mulled-claret"
+    ],
+    "copy": {
+      "cape-codder": {
+        "name": "25,000 Lights",
+        "blurb": "Clark needs half the town’s electricity to light up the house. Cranberry juice lights up this vodka highball all by itself."
+      }
+    }
+  },
+  "Q107463341": {
+    "promote": [
+      "mulled-claret",
+      "ramos-fizz"
+    ],
+    "copy": {
+      "mulled-claret": {
+        "name": "A Detour Through Dickens",
+        "blurb": "Hot spiced wine for a stroll through Dickens’s London, where wishing someone a good afternoon can start a fight."
+      }
+    }
+  },
+  "Q478748": {
+    "promote": [
+      "mimosa",
+      "mulled-claret",
+      "french-75"
+    ],
+    "copy": {
+      "mimosa": {
+        "name": "Mr. Napkin Head",
+        "blurb": "Graham supplies the napkin, the glasses and the two delighted daughters. You supply the orange juice and bubbles."
+      }
+    }
+  },
+  "Q1570133": {
+    "promote": [
+      "hot-buttered-rum",
+      "mulled-claret"
+    ],
+    "copy": {
+      "hot-buttered-rum": {
+        "blurb": "The Haynes sisters are dreaming of snow. Vermont is serving up bare hillsides. At least the rum is hot."
+      }
+    }
+  },
+  "Q504151": {
+    "promote": [
+      "moscow-mule",
+      "manhattan",
+      "new-york-sour"
+    ],
+    "copy": {
+      "moscow-mule": {
+        "name": "New Year’s Eve Train",
+        "blurb": "Ginger beer, lime and vodka for the train to New York. Check your compartment for a gorilla before settling in."
+      }
+    },
+    "cutCopy": {
+      "manhattan": {
+        "name": "The Dukes’ Last Dollar",
+        "note": "Winthorpe likes his Manhattan just so. One wager later, even the vermouth has been replaced."
+      }
+    }
+  },
+  "Q16242543": {
+    "promote": [
+      "old-cuban",
+      "black-manhattan",
+      "boothby"
+    ],
+    "copy": {
+      "old-cuban": {
+        "blurb": "Adaline was born one minute into 1908. Aged rum, fresh mint and sparkling wine for a woman who’s seen more midnights than she lets on."
+      }
+    }
+  },
+  "Q471169": {
+    "promote": [
+      "french-75",
+      "bloody-mary"
+    ],
+    "copy": {
+      "french-75": {
+        "name": "The Midnight Sprint",
+        "blurb": "Harry runs across Manhattan. Sally watches the clock. Hold the Champagne until he makes it through the door."
+      }
+    }
+  },
+  "Q204191": {
+    "promote": [
+      "mulled-claret",
+      "manhattan",
+      "old-fashioned"
+    ]
+  },
+  "Q190588": {
+    "promote": [
+      "french-75",
+      "mulled-claret"
+    ]
+  },
+  "Q862197": {
+    "promote": [
+      "verte-chaud"
+    ],
+    "copy": {
+      "verte-chaud": {
+        "name": "Hot Chocolate Stop",
+        "blurb": "The train crew serves hot chocolate with a full dance number. This grown-up cup gets a splash of green Chartreuse."
+      }
+    }
+  },
+  "Q322328": {
+    "promote": [
+      "moscow-mule",
+      "orange-whip"
+    ],
+    "copy": {
+      "moscow-mule": {
+        "name": "Lock, Shock and Barrel",
+        "blurb": "A skewer of candied ginger for the three trick-or-treaters Jack sends to fetch Sandy Claws."
+      }
+    }
+  },
+  "Q714721": {
+    "promote": [
+      "smoking-bishop",
+      "manhattan"
+    ],
+    "copy": {
+      "smoking-bishop": {
+        "blurb": "Scrooge offers Bob Cratchit a bowl of this spiced wine in Dickens’s book. Bring enough for the whole counting house."
+      }
+    },
+    "cutCopy": {
+      "manhattan": {
+        "name": "Marley & Marley",
+        "note": "Two former partners, two kinds of bitters. Even in chains, the Marleys make a fine double act."
+      }
+    }
+  },
+  "Q241958": {
+    "promote": [
+      "last-word",
+      "negroni"
+    ],
+    "cutCopy": {
+      "negroni": {
+        "name": "After Midnight",
+        "note": "Start with a familiar Negroni. Break a few rules and something small and green takes its place."
+      }
+    }
+  },
+  "Q535395": {
+    "promote": [
+      "penicillin",
+      "manhattan"
+    ],
+    "copy": {
+      "penicillin": {
+        "name": "Ghost of Christmas Cabs",
+        "blurb": "The meter’s running, the cabbie’s a ghost, and Frank is headed straight into his past. Scotch and ginger for the ride."
+      }
+    }
+  },
+  "Q67208596": {
+    "promote": [
+      "hot-toddy"
+    ]
+  },
+  "Q105598": {
+    "cutCopy": {
+      "manhattan": {
+        "name": "Nakatomi After Dark",
+        "note": "The lights go out at the plaza. A measure of dark Italian amaro does the same for the Manhattan."
+      }
+    }
+  }
+}

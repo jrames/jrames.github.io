@@ -4,7 +4,7 @@
     python3 _tools/reel_drinks_pages.py            # build from cached answers, fetching any missing
     python3 _tools/reel_drinks_pages.py --refresh  # re-fetch every answer first
 
-Films, lists, the beta and App Store links, the price and the screenshots live in _tools/reel-drinks/films.json;
+Films, lists, the beta and App Store links and the screenshots live in _tools/reel-drinks/films.json;
 the home, support and press-kit content is in reel_drinks_marketing.py. Answers come from the drinks
 Worker's free `GET /v1/films/{id}/answer` and are cached in _tools/reel-drinks/answers/ so builds are
 repeatable. The script never generates an answer (that's a paid model call): pair a new film in the
@@ -72,8 +72,10 @@ def load_answers(films, catalog_version, refresh):
     return answers
 
 
-def lineup(answer, recipes):
-    """The film's drinks as the app's ideal lineup shows them (signatures, then the model's picks), except that a straight-pour signature follows the first cocktail."""
+def lineup(answer, recipes, edit):
+    """Select only stored pairings. Rank before truncation so lower picks can be featured."""
+    promoted = edit.get("promote", [])
+    touches = {t["recipe"]: t for t in answer.get("touches", [])}
     cuts = {cut["classic"]: cut for cut in answer.get("cuts", [])}
     drinks, seen = [], set()
     for signature in answer.get("signatures", []):
@@ -82,8 +84,6 @@ def lineup(answer, recipes):
             drinks.append({"recipe": recipes[signature["id"]], "name": signature["name"],
                            "blurb": signature.get("sceneNote") or "", "signature": signature})
     for pick in answer.get("picks", []):
-        if len(drinks) >= LINEUP_SIZE:
-            break
         if pick["id"] in recipes and pick["id"] not in seen:
             seen.add(pick["id"])
             drinks.append({"recipe": recipes[pick["id"]], "name": pick["name"], "blurb": pick["blurb"]})
@@ -93,10 +93,20 @@ def lineup(answer, recipes):
     rest = [d for d in drinks if d not in pours]
     if pours and rest:
         drinks = rest[:1] + pours + rest[1:]
+    if missing := set(promoted) - seen:
+        raise ValueError(f"Missing editorial picks: {missing}")
+    rank = {key: i for i, key in enumerate(promoted)}
+    drinks.sort(key=lambda d: rank.get(d["recipe"]["id"], len(rank)))
+    drinks = drinks[:LINEUP_SIZE]
+    seen = {d["recipe"]["id"] for d in drinks}
     for drink in drinks:
+        key = drink["recipe"]["id"]
+        drink.update(edit.get("copy", {}).get(key, {}))
+        if key in touches:
+            drink["touch"] = touches[key]
         cut = cuts.get(drink["recipe"]["id"])
         if cut and cut["recipe"] in recipes and not any(d in seen for d in cut.get("duplicates", [])):
-            drink["cut"] = {**cut, "recipeData": recipes[cut["recipe"]]}
+            drink["cut"] = {**cut, **edit.get("cutCopy", {}).get(key, {}), "recipeData": recipes[cut["recipe"]]}
     return drinks
 
 
@@ -184,7 +194,6 @@ def page(title, description, path, body, json_ld=None, image="assets/app-icon.pn
       <a class="brand" href="{BASE}/"><img src="{BASE}/assets/app-icon.png" alt="" />Reel Drinks</a>
       <div class="nav-links">
         <a class="nav-link wide-only" href="{BASE}/#features">Features</a>
-        <a class="nav-link" href="{BASE}/#pricing">Pricing</a>
         <a class="nav-link wide-only" href="{BASE}/christmas-movie-cocktails/">Christmas movies</a>
         <a class="nav-link" href="{BASE}/support/">Support</a>
       </div>
@@ -237,8 +246,25 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
     for index, drink in enumerate(drinks):
         recipe = drink["recipe"]
         meta = " · ".join(part for part in [recipe["name"], glass_label(recipe.get("glass"))] if part)
-        tag = '<span class="tag">On screen</span>' if drink.get("signature") else ""
+        signature = drink.get("signature")
+        tag = ""
+        if signature:
+            label = "On screen" if signature.get("onScreen") else "From the book"
+            tag = f'<span class="tag">{label}</span>'
+        tag += bonus_labels(drink)
         garnish = f'<p class="garnish"><strong>Garnish:</strong> {e(recipe["garnish"])}</p>' if recipe.get("garnish") else ""
+        touch = drink.get("touch")
+        tip = ""
+        if touch:
+            extra = touch.get("extra")
+            item = f'<p>Extra ingredient · {e(extra["amount"])} {e(extra["name"].lower())}</p>' if extra else ""
+            tip = f"""<div class="cut">
+          <p class="eyebrow">Optional touch</p>
+          <h4>{e(touch['title'])}</h4>{item}
+          <p>{e(touch['reason'])}</p>
+          <p>{e(touch['how'])}</p>
+        </div>"""
+        before = tip if touch and touch.get("before") else ""
         cut = ""
         if "cut" in drink:
             c = drink["cut"]
@@ -249,17 +275,19 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
           <p>{e(c['note'])} {e(c['how'])}</p>
           {recipe_block(c['recipeData'], categories)}
         </div>"""
+        extras = ("        " + garnish + ("" if before else tip)).rstrip()
         cards.append(f"""      <details class="drink"{' open' if index == 0 else ''}>
         <summary>
           <span class="num">{index + 1:02d}</span>
           <span class="title"><span class="name">{e(drink['name'])}</span>{tag}<span class="meta">{e(meta)}</span>
           <span class="blurb">{e(drink['blurb'])}</span></span>
         </summary>
-        {recipe_block(recipe, categories)}
-        {garnish}{cut}
+        {before}{recipe_block(recipe, categories)}
+{extras}{cut}
       </details>""")
 
     reasons = "".join(f"<li>{e(reason)}</li>" for reason in answer.get("reasons", [])[:4])
+    reason_list = f'      <ul class="reasons">{reasons}</ul>' if reasons else ""
     more = []
     for film_list in lists:
         if film["id"] not in film_list["films"]:
@@ -280,7 +308,7 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
       <p class="eyebrow">Now pairing</p>
       <h1>{e(film['title'])} <span class="year">{film['year']}</span></h1>
       <p class="lede">{len(drinks)} real cocktails to drink with {e(film['title'])}, each one matched to the film.</p>
-      <ul class="reasons">{reasons}</ul>
+{reason_list}
     </header>
     <section class="lineup">
 {chr(10).join(cards)}
@@ -292,13 +320,22 @@ def film_page(film, drinks, answer, lists, films_by_id, picks_by_film, categorie
     return page(title, description, f"{BASE}/pairings/{film['slug']}/", body, json_ld)
 
 
+def bonus_labels(drink):
+    labels = []
+    if "touch" in drink:
+        labels.append("Optional · " + drink["touch"]["title"])
+    if "cut" in drink:
+        labels.append("Director’s Cut · " + drink["cut"]["name"])
+    return "".join(f'<span class="bonus">{e(label)}</span>' for label in labels)
+
+
 def film_card(film, drink, show_blurb=False):
     blurb = f'<span class="card-blurb">{e(drink["blurb"])}</span>' if show_blurb else ""
     return f"""      <a class="card" href="{BASE}/pairings/{film['slug']}/">
         <span class="card-film">{e(film['title'])} <span class="year">{film['year']}</span></span>
         <span class="card-drink">{e(drink['name'])}</span>
         <span class="card-recipe">{e(drink['recipe']['name'])}</span>
-        {blurb}
+        {blurb}{bonus_labels(drink)}
       </a>"""
 
 
@@ -314,18 +351,30 @@ def varied(films, picks_by_film):
     return chosen
 
 
-def list_page(film_list, films_by_id, picks_by_film, site):
+def list_page(film_list, lists, films_by_id, picks_by_film, site):
     films = [films_by_id[i] for i in film_list["films"] if i in picks_by_film]
-    cards = "\n".join(film_card(f, d, show_blurb=True) for f, d in varied(films, picks_by_film))
+    grids = []
+    sections = film_list.get("sections", {})
+    for film, drink in varied(films, picks_by_film):
+        heading = sections.get(film["id"])
+        if heading or not grids:
+            grids.append((heading, []))
+        grids[-1][1].append(film_card(film, drink, show_blurb=True))
+    content = ""
+    for heading, cards in grids:
+        if heading:
+            content += f'    <h2 class="section-title">{e(heading)}</h2>\n'
+        content += f'    <div class="grid">{chr(10).join(cards)}</div>\n'
+    related = "".join(f'<a href="{BASE}/{other["slug"]}/">{e(other["title"])} →</a>'
+                      for other in lists if other != film_list)
     body = f"""  <main class="shell">
     <header class="hero">
       <p class="eyebrow">Staff picks</p>
       <h1>{e(film_list['title'])}</h1>
       <p class="lede">{e(film_list['intro'])}</p>
     </header>
-    <section class="grid">
-{cards}
-    </section>
+{content}
+    <p class="more">{related}</p>
 {cta(site, "list", "Pair any movie with what's on your shelf")}
   </main>"""
     json_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": film_list["title"],
@@ -340,13 +389,13 @@ def landing_page(films, lists, picks_by_film, site):
     cards = "\n".join(film_card(f, d, show_blurb=True) for f, d in varied(featured, picks_by_film))
     list_links = "".join(f'<a class="button ghost" href="{BASE}/{l["slug"]}/">{e(l["title"])} →</a>' for l in lists)
     return page(f"{marketing.APP_STORE_TITLE} | Cocktail Pairings for Any Film",
-                "Reel Drinks pairs movies with real, established cocktail recipes, then shows what you can make with the bottles you have. Free on iPhone.",
+                "Reel Drinks pairs movies with real, established cocktail recipes, then shows what you can make with the bottles you have. For iPhone.",
                 f"{BASE}/", marketing.home_body(site, cards, list_links), marketing.home_ld(site))
 
 
 def support_page(site):
     return page("Reel Drinks Support: Help and FAQ",
-                "Help with Reel Drinks: pairings, in-stock films and special orders, Lifetime Membership, the Back Bar, iCloud sync and contacting support.",
+                "Help with Reel Drinks: pairings, the Back Bar, iCloud sync and contacting support.",
                 f"{BASE}/support/", marketing.support_body(site), marketing.support_ld())
 
 
@@ -385,16 +434,17 @@ def main():
     categories = {c["id"]: c for c in catalog["categories"]}
     films, lists = config["films"], config.get("lists", [])
     marketing.CANONICAL_ROOT = config.get("canonicalURL") or marketing.CANONICAL_ROOT
-    site = {key: config.get(key) for key in ("betaURL", "appStoreURL", "price", "supportEmail", "screenshots")}
+    site = {key: config.get(key) for key in ("betaURL", "appStoreURL", "supportEmail", "screenshots")}
     for film in films:
         film.setdefault("slug", slugify(film["title"]))
     films_by_id = {f["id"]: f for f in films}
 
+    edits = json.loads((DATA / "holiday-edit.json").read_text())
     answers = load_answers(films, catalog["version"], args.refresh)
     picks_by_film = {}
     for film in films:
         if film["id"] in answers:
-            drinks = lineup(answers[film["id"]], recipes)
+            drinks = lineup(answers[film["id"]], recipes, edits.get(film["id"], {}))
             if drinks:
                 picks_by_film[film["id"]] = drinks
 
@@ -406,7 +456,7 @@ def main():
               film_page(film, picks_by_film[film["id"]], answers[film["id"]], lists, films_by_id, picks_by_film, categories, site))
         paths.append(f"{BASE}/pairings/{film['slug']}/")
     for film_list in lists:
-        write(OUT / film_list["slug"] / "index.html", list_page(film_list, films_by_id, picks_by_film, site))
+        write(OUT / film_list["slug"] / "index.html", list_page(film_list, lists, films_by_id, picks_by_film, site))
         paths.append(f"{BASE}/{film_list['slug']}/")
     write(OUT / "index.html", landing_page(films, lists, picks_by_film, site))
     write(OUT / "support" / "index.html", support_page(site))
