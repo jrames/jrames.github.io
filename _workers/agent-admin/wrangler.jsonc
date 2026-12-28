@@ -14,6 +14,9 @@
   "r2_buckets": [{ "binding": "KITS", "bucket_name": "movingboxtracker-agent-kits" }],
   // Cloudflare Access application for admin.movingboxtracker.com. Until both are filled in,
   // the Worker refuses every request.
-  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" },
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "patient-breeze-0f24.cloudflareaccess.com",
+    "ACCESS_AUD": "51ddbf4385b966a377328d5cb4b7c361143e196043738f54d5109c0c05bd0052"
+  },
   "observability": { "enabled": true }
 }
