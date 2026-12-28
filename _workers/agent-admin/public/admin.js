@@ -1,4 +1,5 @@
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
+import { formatPhone } from "./phone.js";
 
 // Browsers only start a worker from this site, so wrap the CDN one in a tiny local script.
 const PDF_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
@@ -198,6 +199,13 @@ form.addEventListener("input", ({ target }) => {
   if (target.name) setDirty(true);
   drawBanner();
 });
+
+for (const name of ["cell", "office"]) {
+  field(name).addEventListener("change", ({ target }) => {
+    target.value = formatPhone(target.value);
+    drawBanner();
+  });
+}
 
 function resetForm() {
   form.reset();

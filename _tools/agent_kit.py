@@ -55,6 +55,18 @@ def clean_url(url):
     return url
 
 
+def format_phone(phone):
+    """(210) 555-5555 for any US number. Anything else, such as a number from another
+    country, stays as typed. public/phone.js in the admin does the same as you type."""
+    match = re.fullmatch(
+        r"(?:\+?1[\s.-]*)?\(?(\d{3})\)?[\s./-]*(\d{3})[\s.-]*(\d{4})(?:[\s,]*(?:extension|ext\.?|x|#)\s*(\d+))?",
+        phone, re.IGNORECASE)
+    if not match:
+        return phone
+    area, prefix, line, extension = match.groups()
+    return f"({area}) {prefix}-{line}" + (f" ext. {extension}" if extension else "")
+
+
 def complete_brand(config):
     """Fill in every derived line, so a form only has to ask for the basics."""
     brand = {k: v.strip() if isinstance(v, str) else v for k, v in config.items()}
@@ -66,7 +78,9 @@ def complete_brand(config):
         raise ValueError("The page address needs at least one letter or number")
     brand["url"] = clean_url(brand.get("url") or brand.get("website"))
     host = (urlsplit(brand["url"]).hostname or "").removeprefix("www.")
-    cell, office = brand.get("cell"), brand.get("office")
+    for key in ("cell", "office"):
+        brand[key] = format_phone(brand.get(key) or "")
+    cell, office = brand["cell"], brand["office"]
     main_phone = cell or office
     labeled = f"Cell {cell}" if cell else f"Office {office}" if office else ""
 
@@ -216,7 +230,10 @@ def build_sheets(brand, out_dir):
 
 def tel(phone):
     digits = re.sub(r"\D", "", re.split(r"(?i)\s*(?:x|ext)", phone)[0])
-    return f"tel:+1{digits}" if len(digits) == 10 else f"tel:+{digits}"
+    if len(digits) == 10:
+        return f"tel:+1{digits}"
+    # A short local number has no country code, so a plus sign would dial the wrong place.
+    return f"tel:+{digits}" if len(digits) > 10 else f"tel:{digits}"
 
 
 def agent_page(brand, pages):
