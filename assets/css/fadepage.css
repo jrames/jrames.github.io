@@ -7,6 +7,7 @@
   --canvas: #f5f7f6;
   --surface: #ffffff;
   --link: #2c6262;
+  --rim: #8b9695;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +20,7 @@
     --canvas: #1e1e1e;
     --surface: #2a2d2e;
     --link: #8fc4c0;
+    --rim: #a3aead;
   }
 }
 
@@ -124,7 +126,8 @@ html { scroll-behavior: smooth; }
   font-size: .95rem;
 }
 
-.shot { display: block; width: 100%; height: auto; border: 7px solid #1c2222; border-radius: 40px; background: #fff; box-shadow: 0 28px 60px -30px rgba(10, 40, 40, .5); }
+/* A black edge with a metal rim, so the phone shows up on a light or dark page with a light or dark screen. */
+.shot { display: block; width: 100%; height: auto; border: 8px solid #090b0b; border-radius: 42px; background: #090b0b; box-shadow: 0 0 0 3px var(--rim), 0 28px 60px -30px rgba(10, 40, 40, .5); }
 .hero .shot { max-width: 290px; margin: 0 auto; }
 
 .home section { padding: 56px 0; border-top: 1px solid var(--line); }
