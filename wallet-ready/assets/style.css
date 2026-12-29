@@ -176,8 +176,10 @@ tr:last-child td { border-bottom: 0; }
   .site-footer .wrap { grid-template-columns: 1fr; }
   .site-footer nav { justify-content: flex-start; }
 }
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .nav a.hide-sm { display: none; }
+}
+@media (max-width: 560px) {
   .shot { border-width: 5px; border-radius: 28px; }
   .showcase { grid-template-columns: 1fr; }
   .showcase .shot { border-width: 8px; border-radius: 42px; }
