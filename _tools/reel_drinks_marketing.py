@@ -92,15 +92,11 @@ def features_section():
 
 
 def screenshot_figure(shot, full_size_link=False):
-    if "placeholder" in shot:
-        return f"""        <figure class="shot placeholder">
-          <div class="phone"><span>Screenshot to come</span></div>
-          <figcaption>{e(shot['placeholder'])}</figcaption>
-        </figure>"""
     src = f"{BASE}/assets/screenshots/{e(shot['file'])}"
-    image = f'<img src="{src}" alt="{e(shot["alt"])}" loading="lazy" />'
+    image = f'<img src="{src}" alt="{e(shot["alt"])}" width="640" height="1391" loading="lazy" />'
     if full_size_link:
-        image = f'<a href="{src}" download>{image}</a>'
+        full = f"{BASE}/assets/screenshots/full/{e(shot['file'].rsplit('.', 1)[0])}.png"
+        image = f'<a href="{full}" download>{image}</a>'
     return f"""        <figure class="shot">
           <div class="phone">{image}</div>
           <figcaption>{e(shot['caption'])}</figcaption>
@@ -312,7 +308,7 @@ def press_body(site):
 
     <section class="press">
       <h2>Screenshots</h2>
-      <p class="fine">Click a screenshot for the full-size file. These are from a beta build; final App Store screenshots are coming.</p>
+      <p class="fine">Click a screenshot for the full-size file, 1206 × 2622 with no device frame. They show the current beta build.</p>
       <div class="shots">
 {shots}
       </div>

@@ -100,8 +100,9 @@ hand-edit the generated HTML. The home, support/FAQ and press-kit content lives 
 `_tools/reel_drinks_marketing.py`. `privacy/` and `assets/site.css` are hand-written. Films, themed
 lists, the beta link (`betaURL`), the App Store link (`appStoreURL`; empty shows a "coming soon"
 badge beside the beta button), `supportEmail` and the home/press
-`screenshots` (files in `reel-drinks/assets/screenshots/`, or `placeholder` frames) live in
-`_tools/reel-drinks/films.json`. App Store links get `pt=119038783&ct=web-<page>`; GoatCounter clicks
+`screenshots` (a 640 px WebP in `reel-drinks/assets/screenshots/`, plus the untouched 1206 × 2622 PNG of the
+same name in `full/` for the press kit) live in `_tools/reel-drinks/films.json`. `site.css` lays Apple's iPhone 17
+Pro bezel (`assets/iphone-17-pro-silver.webp`) over each capture, so new ones must be 1206 × 2622 with no frame. App Store links get `pt=119038783&ct=web-<page>`; GoatCounter clicks
 are `reel-drinks-app-store-<page>-<placement>` and `reel-drinks-beta-<page>-<placement>`. Plan and
 open questions: `../ReelDrinks/docs/marketing-site.md`.
 
