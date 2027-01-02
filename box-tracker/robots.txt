@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 # Agent-branded PDFs can't carry a noindex tag; their pages already do.
 Disallow: /agents/*.pdf
+Disallow: /for-move-managers/*.pdf
 
 Sitemap: https://movingboxtracker.com/sitemap.xml
